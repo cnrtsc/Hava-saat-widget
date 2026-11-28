@@ -1,5 +1,7 @@
 package com.caner.sketchweather
 
+import kotlin.math.min
+
 import android.content.Context
 import android.graphics.Typeface
 
@@ -33,7 +35,7 @@ object Style {
     )
     val BG_NAMES = arrayOf("Koyu", "Açık", "Şeffaf", "Renkli (palet)")
     val BGS = intArrayOf(R.drawable.bg_dark, R.drawable.bg_light, R.drawable.bg_none, R.drawable.shape_round)
-    val SHAPE_NAMES = arrayOf("Klasik", "Geometrik", "Minimal", "Balon", "Blok", "Ufuk", "Nokta", "Bauhaus", "Retro 70'ler", "Çıkartma", "Organik", "Risograf", "Gerçekçi", "Pencere", "Manzara", "Soyut", "Yazı", "Nokta matris", "Damga", "Kil", "Yapı taşı", "Origami", "Fotogerçekçi", "Modern degrade", "Vintage", "Piksel", "Nesneler (şemsiye, kardan adam)", "Altın çizgi", "Mürekkep çizgi", "Tebeşir", "Tebeşir canlı", "Kömür kalem")
+    val SHAPE_NAMES = arrayOf("Klasik", "Geometrik", "Minimal", "Balon", "Blok", "Ufuk", "Nokta", "Bauhaus", "Retro 70'ler", "Çıkartma", "Organik", "Risograf", "Gerçekçi", "Pencere", "Manzara", "Soyut", "Yazı", "Nokta matris", "Damga", "Kil", "Yapı taşı", "Origami", "Fotogerçekçi", "Modern degrade", "Vintage", "Piksel", "Nesneler (şemsiye, kardan adam)", "Altın çizgi", "Mürekkep çizgi", "Tebeşir", "Tebeşir canlı", "Kömür kalem", "Belirgin", "Rozet")
     /** Eski kayıtlarda 7 = Gerçekçi idi; artık 12. Bir kez çevrilir. */
     fun migrate(c: Context) {
         val p = WeatherRepo.prefs(c)
@@ -87,7 +89,9 @@ object Style {
     /** Widget içi boyut ayarları (%70–%140) */
     fun clockScale(c: Context) = Cfg.int(c, "sClock", 100).coerceIn(60, 150) / 100f
     fun textScale(c: Context) = Cfg.int(c, "sText", 100).coerceIn(60, 150) / 100f
-    fun iconScale(c: Context) = Cfg.int(c, "sIcon", 100).coerceIn(60, 150) / 100f
+    fun iconScale(c: Context) = Cfg.int(c, "sIcon", 100).coerceIn(60, 250) / 100f
+    /** Kendi yerleşimini ikon boyutuna göre ayarlamayan eski tasarımlar için üst sınır %150. */
+    fun iconScaleSafe(c: Context) = min(iconScale(c), 1.5f)
     val ANIM_NAMES = arrayOf("Kapalı", "Her 30 saniyede", "Her 10 saniyede")
     fun anim(c: Context) = 0
     fun animInterval(c: Context): Int = when (anim(c)) { 1 -> 30_000; 2 -> 10_000; else -> 86_400_000 }

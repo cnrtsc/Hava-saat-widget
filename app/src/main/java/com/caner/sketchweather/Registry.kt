@@ -55,6 +55,13 @@ class W_Cumle : BaseWidget()
 class W_Pil : BaseWidget()
 class W_Takvim : BaseWidget()
 class W_Kilitince : BaseWidget()
+class W_HvCbeyaz : BaseWidget()
+class W_HvCkart : BaseWidget()
+class W_HvCince : BaseWidget()
+class W_HvChap : BaseWidget()
+class W_HvCkare : BaseWidget()
+class W_HvCdikey : BaseWidget()
+class W_HvCgenis : BaseWidget()
 class W_HvKolon : BaseWidget()
 class W_HvUfuk : BaseWidget()
 class W_HvKose : BaseWidget()
@@ -263,6 +270,13 @@ object Registry {
         Entry(W_HvSerit::class.java, "Şerit", R.layout.w_hv_serit, "c", R.drawable.prev_hv_serit),
         Entry(W_HvInceuzun::class.java, "İnce uzun", R.layout.w_hv_inceuzun, "c", R.drawable.prev_hv_inceuzun),
         Entry(W_HvPano::class.java, "Pano", R.layout.w_hv_pano, "x", R.drawable.prev_hv_pano),
+        Entry(W_HvCbeyaz::class.java, "Çerçeve beyaz", R.layout.w_hv_cbeyaz, "w", R.drawable.prev_hv_cbeyaz),
+        Entry(W_HvCkart::class.java, "Çerçeve kart", R.layout.w_hv_ckart, "w", R.drawable.prev_hv_ckart),
+        Entry(W_HvCince::class.java, "Çerçeve ince", R.layout.w_hv_cince, "c", R.drawable.prev_hv_cince),
+        Entry(W_HvChap::class.java, "Çerçeve hap", R.layout.w_hv_chap, "c", R.drawable.prev_hv_chap),
+        Entry(W_HvCkare::class.java, "Çerçeve kare", R.layout.w_hv_ckare, "s", R.drawable.prev_hv_ckare),
+        Entry(W_HvCdikey::class.java, "Çerçeve dikey", R.layout.w_hv_cdikey, "d", R.drawable.prev_hv_cdikey),
+        Entry(W_HvCgenis::class.java, "Çerçeve geniş", R.layout.w_hv_cgenis, "t", R.drawable.prev_hv_cgenis),
         Entry(W_CZarf::class.java, "Zarf", R.layout.w_card_zarf, "w", R.drawable.prev_czarf),
         Entry(W_CPola::class.java, "Polaroid", R.layout.w_card_pola, "w", R.drawable.prev_cpola),
         Entry(W_CBilet::class.java, "Bilet", R.layout.w_card_bilet, "w", R.drawable.prev_cbilet),

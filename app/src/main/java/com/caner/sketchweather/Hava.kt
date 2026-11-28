@@ -27,6 +27,8 @@ object Hava {
     const val KOLON = 0; const val UFUK = 1; const val KOSE = 2; const val CERCEVE = 3; const val IKILI = 4
     const val KARE = 5; const val DIKEY = 6; const val SERIT = 7; const val PANO = 8
     const val AKORDIYON = 9; const val KATLANIR = 10; const val HAP = 11; const val INCE = 12
+    const val CER_BEYAZ = 13; const val CER_INCE = 14; const val CER_HAP = 15; const val CER_KARE = 16; const val CER_DIKEY = 17; const val CER_GENIS = 18; const val CER_KART = 19
+    private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33
 
     private val tr = Locale("tr", "TR")
     private val RED = Color.rgb(169, 4, 50); private val YEL = Color.rgb(253, 185, 18)
@@ -34,11 +36,12 @@ object Hava {
     private class Th(val bg: Int, val ink: Int, val sub: Int, val hair: Int, val card: Int)
     private val DARK = Th(Color.rgb(18, 18, 20), Color.WHITE, Color.rgb(160, 160, 168), Color.rgb(52, 52, 58), Color.rgb(36, 36, 40))
     private val LIGHT = Th(Color.rgb(250, 248, 244), Color.rgb(26, 22, 26), Color.rgb(118, 112, 116), Color.rgb(226, 222, 218), Color.rgb(238, 234, 228))
+    private val WHITE = Th(Color.WHITE, Color.rgb(20, 20, 24), Color.rgb(112, 112, 120), Color.rgb(228, 228, 232), Color.rgb(243, 243, 246))
     private val BORDO = Th(Color.rgb(110, 8, 30), Color.WHITE, Color.rgb(255, 200, 208), Color.rgb(150, 40, 64), Color.rgb(132, 20, 44))
 
     private class X(val c: Context, val w: Weather?, val cv: Canvas, val sx: Float, val sy: Float, val u: Float, val op: Float, val th: Th,
                     val ink: Int, val sub: Int, val temp: Int, val clockTf: Typeface, val tempTf: Typeface, val textTf: Typeface, val boldTf: Typeface,
-                    val fakeBold: Boolean, val shadow: Boolean, val isc: Float, val lines: Boolean)
+                    val fakeBold: Boolean, val shadow: Boolean, val isc: Float, val lines: Boolean, val shape: Int)
 
     fun render(c: Context, w: Weather?, wdp: Int, hdp: Int, form: Int): Bitmap {
         val k = 2.5f
@@ -47,12 +50,13 @@ object Hava {
         val cv = TCanvas(b)
         val W = Wi.toFloat(); val H = Hi.toFloat()
         val (bw, bh) = when (form) {
-            KARE -> 170f to 170f; DIKEY -> 170f to 250f; SERIT -> 360f to 90f; PANO -> 360f to 360f; INCE -> 360f to 60f; else -> 360f to 190f
+            KARE, CER_KARE -> 170f to 170f; DIKEY -> 170f to 250f; CER_DIKEY -> 170f to 270f; SERIT, CER_INCE, CER_HAP -> 360f to 90f
+            PANO -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; else -> 360f to 190f
         }
         val sx = W / bw; val sy = H / bh; val u = min(sx, sy)
         val op = Style.opacity(c) / 100f
-        val th = when (form) { UFUK, DIKEY, KATLANIR -> BORDO; KOSE, KARE -> LIGHT; else -> DARK }
-        val rad = min(22 * u, H / 2)
+        val th = when (form) { UFUK, DIKEY, KATLANIR -> BORDO; KOSE, KARE -> LIGHT; CER_BEYAZ, CER_KARE, CER_GENIS -> WHITE; else -> DARK }
+        val rad = if (form == CER_HAP) H / 2 else min(22 * u, H / 2)
         val clip = Path().apply { addRoundRect(RectF(0f, 0f, W, H), rad, rad, Path.Direction.CW) }
         if (op > .02f && form != AKORDIYON && form != KATLANIR) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
         Ink.setBg(if (op >= .5f) th.bg else null)
@@ -67,11 +71,14 @@ object Hava {
         val textTf = if (customText) Style.textTypeface(c, Style.font(c)) else c.resources.getFont(R.font.f_outfit_t)
         val boldTf = if (customText) textTf else c.resources.getFont(R.font.f_outfitb_c)
         val x = X(c, w, cv, sx, sy, u, op, th, ink, sub, Ink.get(c, Ink.TEMP) ?: ink, clockTf, tempTf, textTf, boldTf, customText,
-            op < .45f, Style.iconScale(c), GS.lineStyle(c) != 4)
+            op < .45f, Style.iconScale(c), GS.lineStyle(c) != 4,
+            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE -> SH_BOLD; CER_HAP -> SH_BADGE; else -> SH_REAL })
         cv.save(); cv.clipPath(clip)
         when (form) {
             UFUK -> ufuk(x); KOSE -> kose(x); CERCEVE -> cerceve(x); IKILI -> ikili(x); KARE -> kare(x); DIKEY -> dikey(x)
             SERIT -> serit(x); PANO -> pano(x); AKORDIYON -> akordiyon(x); KATLANIR -> katlanir(x); HAP -> hap(x); INCE -> ince(x)
+            CER_BEYAZ -> cerceve(x); CER_INCE -> cInce(x, false); CER_HAP -> cInce(x, true); CER_KARE -> cKare(x); CER_DIKEY -> cDikey(x)
+            CER_GENIS -> cGenis(x); CER_KART -> cKart(x)
             else -> kolon(x)
         }
         cv.restore()
@@ -121,12 +128,46 @@ object Hava {
         x.cv.drawText(s, x.px(xd), x.py(baseD), p)
     }
     /** İkon kutusu: büyütme kutunun en fazla %25 dışına taşar. Çizilen genişlik (dp). */
-    private fun icon(x: X, code: Int, day: Boolean, cxd: Float, cyd: Float, boxDp: Float): Float {
-        val drawn = min(boxDp * x.isc, boxDp * 1.25f)
-        Combo.icon(x.c, x.cv, Style.iconPref(x.c, 22, 0, code, day), x.px(cxd), x.py(cyd), drawn * x.u / x.isc)
+    private fun icon(x: X, code: Int, day: Boolean, cxd: Float, cyd: Float, boxDp: Float, maxDp: Float = boxDp * 1.25f): Float {
+        val drawn = min(boxDp * x.isc, maxDp)
+        iconAt(x, code, day, cxd, cyd, drawn)
         return drawn
     }
-    private fun nowIcon(x: X, cxd: Float, cyd: Float, boxDp: Float): Float = x.w?.let { icon(x, it.code, it.isDay, cxd, cyd, boxDp) } ?: boxDp
+    /** Tam olarak verilen boyutta (dp) çizer. */
+    private fun iconAt(x: X, code: Int, day: Boolean, cxd: Float, cyd: Float, sizeDp: Float) =
+        Combo.iconRaw(x.c, x.cv, Style.iconPref(x.c, x.shape, 0, code, day), x.px(cxd), x.py(cyd), sizeDp * x.u)
+    private fun nowIcon(x: X, cxd: Float, cyd: Float, boxDp: Float, maxDp: Float = boxDp * 1.25f): Float =
+        x.w?.let { icon(x, it.code, it.isDay, cxd, cyd, boxDp, maxDp) } ?: boxDp
+    /** Derece yazısının dp cinsinden büyük harf yüksekliği (Derece boyutu ayarı dahil). */
+    private fun tempCap(x: X, size: Float) = size * Ink.tempScale(x.c) * .74f
+
+    /**
+     * Dikey akış: ikon, altında derece, altında ek satırlar. İkon büyüdükçe derece aşağı kayar;
+     * yer kalmazsa önce derece küçülür, sonra ek satırlar gizlenir, en son ikon küçülür. Hiçbiri üst üste binmez.
+     */
+    private fun stack(x: X, cx: Float, top: Float, bottom: Float, box: Float, maxBox: Float, tempSize: Float, colW: Float, lines: List<String>, lineSize: Float = 11.5f, lineGap: Float = 17f) {
+        var d = min(box * x.isc, maxBox)
+        var ls = lines.filter { it.isNotEmpty() }
+        var tc = tempCap(x, tempSize)
+        val avail = bottom - top
+        fun need() = d + 6f + tc + ls.size * lineGap
+        if (need() > avail) tc = max(14f, avail - d - 6f - ls.size * lineGap)
+        if (need() > avail) ls = emptyList()
+        if (need() > avail) tc = max(14f, avail - d - 6f)
+        if (need() > avail) d = max(box * .7f, avail - 6f - tc)
+        x.w?.let { iconAt(x, it.code, it.isDay, cx, top + d / 2, d) }
+        val base = top + d + 6f + tc
+        temp(x, cx, base, tc / .74f / Ink.tempScale(x.c) * 1.0001f, colW, base - tc - 1f, 'c')
+        ls.forEachIndexed { i, l -> t(x, l, cx, base + lineGap * (i + 1) - 2f, lineSize, x.sub, 'c', colW) }
+    }
+    /** Yatay akış: ikon solda, derece sağında; ikon büyüdükçe derece sağa kayar ve kalan genişliğe sığar. */
+    private fun rowIT(x: X, left: Float, right: Float, cy: Float, box: Float, maxBox: Float, tempSize: Float, base: Float, topD: Float): Float {
+        val d = min(box * x.isc, maxBox)
+        x.w?.let { iconAt(x, it.code, it.isDay, left + d / 2, cy, d) }
+        val tx = left + d + 5f
+        temp(x, tx, base, tempSize, right - tx, topD)
+        return tx
+    }
     /** Logo: boyut ayarı en fazla %125'e kadar büyür. */
     private fun logo(x: X, cxd: Float, cyd: Float, rd: Float) {
         val ls = GS.logoSize(x.c) / 100f
@@ -221,15 +262,19 @@ object Hava {
         logo(x, 336f, 170f, 11f)
     }
 
+    /** Köşebent: sol üst sarı, sağ alt kırmızı. */
+    private fun brackets(x: X, l: Float, t0: Float, r: Float, b: Float, len: Float = 48f, th: Float = 2f) {
+        bar(x, l, t0, l + len, t0 + th, YEL); bar(x, l, t0, l + th, t0 + len, YEL)
+        bar(x, r - len, b - th, r, b, RED); bar(x, r - th, b - len, r, b, RED)
+    }
     /** 4 · Çerçeve: sol üst sarı, sağ alt kırmızı köşebent; solda hava, ortada konum-saat-tarih-logo, sağda 3 gün. */
     private fun cerceve(x: X) {
-        bar(x, 12f, 12f, 60f, 14f, YEL); bar(x, 12f, 12f, 14f, 60f, YEL)
-        bar(x, 300f, 176f, 348f, 178f, RED); bar(x, 346f, 130f, 348f, 178f, RED)
-        nowIcon(x, 62f, 60f, 46f)
-        temp(x, 62f, 122f, 36f, 84f, 92f, 'c')
-        t(x, feels(x)?.let { "His $it°" } ?: "", 62f, 148f, 11.5f, x.sub, 'c', 84f)
-        t(x, rain(x)?.let { "Yağış %$it" } ?: "", 62f, 165f, 11.5f, x.sub, 'c', 84f)
-        hair(x, 116f, 40f, 116f, 150f); hair(x, 244f, 40f, 244f, 150f)
+        brackets(x, 12f, 12f, 348f, 178f)
+        cerceveBody(x, true)
+    }
+    private fun cerceveBody(x: X, hairs: Boolean) {
+        stack(x, 62f, 16f, 176f, 46f, 96f, 36f, 92f, listOf(feels(x)?.let { "His $it°" } ?: "", rain(x)?.let { "Yağış %$it" } ?: ""))
+        if (hairs) { hair(x, 116f, 40f, 116f, 150f); hair(x, 244f, 40f, 244f, 150f) }
         t(x, loc(x), 180f, 44f, 14f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 112f, bold = true)
         clock(x, 180f, 108f, 54f, 112f, 58f, 'c')
         t(x, date(x, "EEEE, d MMMM"), 180f, 132f, 12f, x.sub, 'c', 112f)
@@ -237,7 +282,7 @@ object Hava {
         days(x).forEachIndexed { i, d ->
             val y = 62f + i * 32f
             t(x, dn(d), 256f, y + 5f, 12.5f, maxW = 28f, bold = true)
-            icon(x, d.code, true, 292f, y, 18f)
+            icon(x, d.code, true, 292f, y, 18f, 26f)
             t(x, "${d.max}°", 334f, y + 5f, 12.5f, x.sub, 'r', 30f)
         }
     }
@@ -437,5 +482,92 @@ object Hava {
         t(x, feels(x)?.let { "His $it°" } ?: "", 344f, 27f, 10.5f, x.sub, 'r', 36f)
         t(x, rain(x)?.let { "%$it" } ?: "", 344f, 44f, 10.5f, x.sub, 'r', 36f)
         bar(x, 20f, 55f, 200f, 56.5f, YEL); bar(x, 204f, 55f, 340f, 56.5f, RED)
+    }
+    /* ================= Çerçeve ailesi ================= */
+
+    /** Çerçeve kart: üç sütun ayrı kartlarda, köşebentler kartların dış köşelerinde. */
+    private fun cKart(x: X) {
+        card(x, 10f, 10f, 112f, 180f, 16f); card(x, 120f, 10f, 240f, 180f, 16f); card(x, 248f, 10f, 350f, 180f, 16f)
+        brackets(x, 4f, 4f, 356f, 186f, 40f)
+        cerceveBody(x, false)
+    }
+
+    /** Çerçeve ince (4x1) ve Çerçeve hap (4x1, yuvarlak uçlu): ikon-derece | konum-saat-tarih | logo | 3 gün. */
+    private fun cInce(x: X, pill: Boolean) {
+        if (pill) {
+            if (x.lines) {
+                val r = 45f - 6f
+                val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f * x.u; strokeCap = Paint.Cap.ROUND }
+                x.cv.drawArc(RectF(x.px(6f), x.py(6f), x.px(6f) + 2 * r * x.u, x.py(84f)), 110f, 140f, false, p.apply { color = YEL })
+                x.cv.drawArc(RectF(x.px(354f) - 2 * r * x.u, x.py(6f), x.px(354f), x.py(84f)), -70f, 140f, false, Paint(p).apply { color = RED })
+            }
+        } else brackets(x, 8f, 8f, 352f, 82f, 26f)
+        val l0 = if (pill) 30f else 18f
+        val tx = rowIT(x, l0, 118f, 42f, 40f, 66f, 30f, 52f, 26f)
+        t(x, extras(x, true, " · ").replace("Yağış ", ""), tx, 70f, 10f, x.sub, maxW = 118f - tx)
+        if (!pill) hair(x, 120f, 20f, 120f, 70f)
+        t(x, loc(x), 178f, 26f, 11.5f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 108f, bold = true)
+        clock(x, 178f, 62f, 36f, 108f, 32f, 'c')
+        t(x, date(x, "EEE, d MMM"), 178f, 78f, 10f, x.sub, 'c', 108f)
+        logo(x, 244f, 45f, 9f)
+        val c0 = if (pill) 268f else 272f; val step = if (pill) 28f else 30f
+        days(x).forEachIndexed { i, d ->
+            val cx = c0 + i * step
+            t(x, dn(d), cx, 28f, 10f, x.sub, 'c', step - 2f)
+            icon(x, d.code, true, cx, 45f, 16f, 22f)
+            t(x, "${d.max}°", cx, 70f, 11.5f, a = 'c', maxW = step - 2f)
+        }
+    }
+
+    /** Çerçeve kare (2x2) */
+    private fun cKare(x: X) {
+        brackets(x, 10f, 10f, 160f, 160f, 30f)
+        t(x, loc(x), 80f, 32f, 12.5f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 112f, bold = true)
+        logo(x, 148f, 26f, 9f)
+        clock(x, 85f, 82f, 44f, 140f, 40f, 'c')
+        t(x, date(x, "EEEE, d MMMM"), 85f, 100f, 10.5f, x.sub, 'c', 140f)
+        hair(x, 22f, 110f, 148f, 110f)
+        rowIT(x, 18f, 98f, 134f, 34f, 46f, 26f, 145f, 122f)
+        t(x, feels(x)?.let { "His $it°" } ?: "", 148f, 132f, 10.5f, x.sub, 'r', 48f)
+        t(x, rain(x)?.let { "Yağış %$it" } ?: "", 148f, 149f, 10.5f, x.sub, 'r', 48f)
+    }
+
+    /** Çerçeve dikey (2x3) */
+    private fun cDikey(x: X) {
+        brackets(x, 10f, 10f, 160f, 260f, 34f)
+        t(x, loc(x), 85f, 34f, 13f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 140f, bold = true)
+        clock(x, 85f, 90f, 46f, 146f, 44f, 'c')
+        t(x, date(x, "EEEE, d MMMM"), 85f, 108f, 11f, x.sub, 'c', 146f)
+        val lr = min(10f * GS.logoSize(x.c) / 100f, 12.5f)
+        hair(x, 22f, 128f, 85f - lr - 8f, 128f); hair(x, 85f + lr + 8f, 128f, 148f, 128f)
+        logo(x, 85f, 128f, 10f)
+        stack(x, 85f, 144f, 214f, 40f, 66f, 32f, 140f, listOf(extras(x, true, " · ")), 10.5f, 16f)
+        hair(x, 22f, 222f, 148f, 222f)
+        days(x).forEachIndexed { i, d ->
+            val cx = 33f + i * 44f
+            t(x, dn(d), cx, 238f, 10.5f, x.sub, 'c', 44f)
+            icon(x, d.code, true, cx - 10f, 251f, 14f, 18f)
+            t(x, "${d.max}°", cx + 2f, 256f, 11f, maxW = 22f)
+        }
+    }
+
+    /** Çerçeve geniş (4x3) */
+    private fun cGenis(x: X) {
+        brackets(x, 12f, 12f, 348f, 268f, 52f)
+        t(x, loc(x), 26f, 42f, 16f, Ink.get(x.c, Ink.LOC) ?: x.ink, maxW = 200f, bold = true)
+        t(x, date(x, "EEEE, d MMMM"), 334f, 42f, 12.5f, x.sub, 'r', 110f)
+        clock(x, 180f, 126f, 80f, 300f, 60f, 'c')
+        val lr = min(12f * GS.logoSize(x.c) / 100f, 15f)
+        hair(x, 26f, 150f, 180f - lr - 10f, 150f); hair(x, 180f + lr + 10f, 150f, 334f, 150f)
+        logo(x, 180f, 150f, 12f)
+        rowIT(x, 26f, 210f, 196f, 52f, 72f, 44f, 212f, 172f)
+        t(x, feels(x)?.let { "Hissedilen $it°" } ?: "", 334f, 192f, 13f, x.sub, 'r', 118f)
+        t(x, rain(x)?.let { "Yağış %$it" } ?: "", 334f, 214f, 13f, x.sub, 'r', 118f)
+        days(x).forEachIndexed { i, d ->
+            val cx = 70f + i * 110f
+            t(x, dn(d), cx - 44f, 250f, 12.5f, maxW = 30f, bold = true)
+            icon(x, d.code, true, cx - 2f, 245f, 18f, 24f)
+            t(x, "${d.max}°/${d.min}°", cx + 46f, 250f, 12f, x.sub, 'r', 38f)
+        }
     }
 }

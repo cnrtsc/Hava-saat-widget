@@ -145,12 +145,12 @@ object Cards {
             // hava sütunu
             val wx = wl + ww / 2
             if (top) {
-                ic(cv, x, wx, r.top + r.height() * (.3f - .1f * (Style.iconScale(x.c) - 1f).coerceAtLeast(0f)), r.height() * .42f)
+                ic(cv, x, wx, r.top + r.height() * (.3f - .1f * (Style.iconScaleSafe(x.c) - 1f).coerceAtLeast(0f)), r.height() * .42f)
                 cv.drawText(tempS(x), wx, r.top + r.height() * .76f, txt(x, r.height() * .22f * Ink.tempScale(x.c), x.temp, Paint.Align.CENTER).apply { typeface = x.clockTf })
                 if (showDesc(x)) cv.drawText(desc(x), wx, r.top + r.height() * .9f, fit(txt(x, r.height() * .075f, x.sub, Paint.Align.CENTER), desc(x), ww))
             } else {
                 val isz = r.height() * .34f
-                val ie = isz * Style.iconScale(x.c)
+                val ie = isz * Style.iconScaleSafe(x.c)
                 ic(cv, x, wl + ie * .55f, r.top + r.height() * .42f, isz)
                 cv.drawText(tempS(x), wl + ww, r.top + r.height() * .52f, txt(x, r.height() * .26f * Ink.tempScale(x.c), x.temp, Paint.Align.RIGHT).apply { typeface = x.clockTf; val m = measureText(tempS(x)); val mx = ww - ie * 1.15f; if (m > mx && mx > 0) textSize *= mx / m })
                 if (showDesc(x)) cv.drawText(desc(x), wl + ww, r.top + r.height() * .7f, fit(txt(x, r.height() * .075f, x.sub, Paint.Align.RIGHT), desc(x), ww))
@@ -168,7 +168,7 @@ object Cards {
                 ic(cv, x, cx + when (al) { 0 -> isz / 2; 2 -> -isz / 2; else -> 0f }, r.top + r.height() * .3f, isz)
                 tp.textAlign = ca; cv.drawText(tempS(x), cx, r.top + r.height() * .56f, tp)
             } else {
-                val ie = isz * Style.iconScale(x.c)
+                val ie = isz * Style.iconScaleSafe(x.c)
                 val rowW = ie + r.width() * .03f + tw
                 val sx = when (al) { 1 -> r.centerX() - rowW / 2; 2 -> r.right - rowW; else -> r.left }
                 ic(cv, x, sx + ie / 2, r.top + r.height() * .34f, isz)

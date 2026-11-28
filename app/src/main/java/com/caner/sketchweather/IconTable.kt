@@ -97,6 +97,8 @@ object IconTable {
         intArrayOf(R.drawable.i_ik_sun, R.drawable.i_ik_moon, R.drawable.i_ik_partly, R.drawable.i_ik_partly_night, R.drawable.i_ik_cloud, R.drawable.i_ik_fog, R.drawable.i_ik_drizzle, R.drawable.i_ik_rain, R.drawable.i_ik_snow, R.drawable.i_ik_storm),
         intArrayOf(R.drawable.i_tc_sun, R.drawable.i_tc_moon, R.drawable.i_tc_partly, R.drawable.i_tc_partly_night, R.drawable.i_tc_cloud, R.drawable.i_tc_fog, R.drawable.i_tc_drizzle, R.drawable.i_tc_rain, R.drawable.i_tc_snow, R.drawable.i_tc_storm),
         intArrayOf(R.drawable.i_tv_sun, R.drawable.i_tv_moon, R.drawable.i_tv_partly, R.drawable.i_tv_partly_night, R.drawable.i_tv_cloud, R.drawable.i_tv_fog, R.drawable.i_tv_drizzle, R.drawable.i_tv_rain, R.drawable.i_tv_snow, R.drawable.i_tv_storm),
-        intArrayOf(R.drawable.i_tk_sun, R.drawable.i_tk_moon, R.drawable.i_tk_partly, R.drawable.i_tk_partly_night, R.drawable.i_tk_cloud, R.drawable.i_tk_fog, R.drawable.i_tk_drizzle, R.drawable.i_tk_rain, R.drawable.i_tk_snow, R.drawable.i_tk_storm)
+        intArrayOf(R.drawable.i_tk_sun, R.drawable.i_tk_moon, R.drawable.i_tk_partly, R.drawable.i_tk_partly_night, R.drawable.i_tk_cloud, R.drawable.i_tk_fog, R.drawable.i_tk_drizzle, R.drawable.i_tk_rain, R.drawable.i_tk_snow, R.drawable.i_tk_storm),
+        intArrayOf(R.drawable.i_bd_sun, R.drawable.i_bd_moon, R.drawable.i_bd_partly, R.drawable.i_bd_partly_night, R.drawable.i_bd_cloud, R.drawable.i_bd_fog, R.drawable.i_bd_drizzle, R.drawable.i_bd_rain, R.drawable.i_bd_snow, R.drawable.i_bd_storm),
+        intArrayOf(R.drawable.i_rz_sun, R.drawable.i_rz_moon, R.drawable.i_rz_partly, R.drawable.i_rz_partly_night, R.drawable.i_rz_cloud, R.drawable.i_rz_fog, R.drawable.i_rz_drizzle, R.drawable.i_rz_rain, R.drawable.i_rz_snow, R.drawable.i_rz_storm)
     )
 }

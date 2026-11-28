@@ -59,7 +59,7 @@ object Chalk {
         val clockTf = if (hasFont) Style.clockTypeface(c, Style.font(c)) else c.resources.getFont(R.font.f_sketch_c)
         val textTf = if (hasText) Style.textTypeface(c, Style.font(c)) else c.resources.getFont(R.font.f_patrick_c)
         val shape = when (theme) { GREEN -> 29; KRAFT -> 31; else -> 30 }
-        val x = Ctx(c, cv, W, H, u, sx, sy, ink, sub, clockTf, textTf, op < .45f, Style.iconScale(c), shape)
+        val x = Ctx(c, cv, W, H, u, sx, sy, ink, sub, clockTf, textTf, op < .45f, Style.iconScaleSafe(c), shape)
         if (op > .02f) frame(x, theme)
         when (form) { SQUARE -> square(x, w); STRIP -> strip(x, w); else -> wide(x, w) }
         return b

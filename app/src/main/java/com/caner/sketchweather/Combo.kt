@@ -75,8 +75,9 @@ object Combo {
     val ICON_FX_NAMES = arrayOf("Normal", "Tek renk", "Gölgeli", "Parlayan", "Siyah-beyaz", "Soluk", "Çerçeveli")
     fun iconFx(c: Context) = Cfg.int(c, "iconFx", 0).coerceIn(0, ICON_FX_NAMES.size - 1)
 
-    fun icon(c: Context, cv: Canvas, res: Int, cx: Float, cy: Float, size0: Float) {
-        val size = size0 * Style.iconScale(c)
+    fun icon(c: Context, cv: Canvas, res: Int, cx: Float, cy: Float, size0: Float) = iconRaw(c, cv, res, cx, cy, size0 * Style.iconScaleSafe(c))
+    /** Boyut ayarı uygulanmadan, verilen boyutta çizer (yerleşimi ikon boyutuna göre kendisi kuran tasarımlar için). */
+    fun iconRaw(c: Context, cv: Canvas, res: Int, cx: Float, cy: Float, size: Float) {
         try {
             val b = BitmapFactory.decodeResource(c.resources, res) ?: return
             val dst = RectF(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)

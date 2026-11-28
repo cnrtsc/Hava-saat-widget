@@ -143,4 +143,11 @@
     <string name="desc_hv_serit">Şerit · 4x1</string>
     <string name="desc_hv_inceuzun">İnce uzun · 4x1</string>
     <string name="desc_hv_pano">Pano · 4x4</string>
+    <string name="desc_hv_cbeyaz">Çerçeve beyaz · 4x2</string>
+    <string name="desc_hv_ckart">Çerçeve kart · 4x2</string>
+    <string name="desc_hv_cince">Çerçeve ince · 4x1</string>
+    <string name="desc_hv_chap">Çerçeve hap · 4x1</string>
+    <string name="desc_hv_ckare">Çerçeve kare · 2x2</string>
+    <string name="desc_hv_cdikey">Çerçeve dikey · 2x3</string>
+    <string name="desc_hv_cgenis">Çerçeve geniş · 4x3</string>
 </resources>

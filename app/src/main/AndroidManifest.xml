@@ -532,6 +532,34 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_pano" />
         </receiver>
+        <receiver android:name=".W_HvCbeyaz" android:exported="true" android:label="Çerçeve beyaz">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_cbeyaz" />
+        </receiver>
+        <receiver android:name=".W_HvCkart" android:exported="true" android:label="Çerçeve kart">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_ckart" />
+        </receiver>
+        <receiver android:name=".W_HvCince" android:exported="true" android:label="Çerçeve ince">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_cince" />
+        </receiver>
+        <receiver android:name=".W_HvChap" android:exported="true" android:label="Çerçeve hap">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_chap" />
+        </receiver>
+        <receiver android:name=".W_HvCkare" android:exported="true" android:label="Çerçeve kare">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_ckare" />
+        </receiver>
+        <receiver android:name=".W_HvCdikey" android:exported="true" android:label="Çerçeve dikey">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_cdikey" />
+        </receiver>
+        <receiver android:name=".W_HvCgenis" android:exported="true" android:label="Çerçeve geniş">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_cgenis" />
+        </receiver>
         <receiver android:name=".W_Noktamatris" android:exported="true" android:label="Nokta matris">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_noktamatris" />

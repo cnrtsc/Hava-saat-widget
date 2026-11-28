@@ -47,7 +47,7 @@ object GS {
                     val ink: Int, val sub: Int, val clock: Int, val temp: Int, val loc: Int,
                     val clockTf: Typeface, val boldTf: Typeface, val textTf: Typeface) {
         val op = Style.opacity(c) / 100f
-        val isc = Style.iconScale(c)
+        val isc = Style.iconScaleSafe(c)
     }
     /** Çizim sırasında geçerli olan yazı ayarları (tek iş parçacığında çizildiği için güvenli). */
     private var lowOp = false
