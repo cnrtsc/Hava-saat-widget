@@ -74,6 +74,7 @@ class EditActivity : Activity() {
         R.layout.w_asym_big, R.layout.w_asym_edit, R.layout.w_asym_vert, R.layout.w_asym_collage -> "asym"
         R.layout.w_card_zarf, R.layout.w_card_pola, R.layout.w_card_bilet, R.layout.w_card_takvimy, R.layout.w_card_akor, R.layout.w_card_etiket, R.layout.w_card_yigin -> "card"
         R.layout.w_anim -> "anim"
+        R.layout.w_gs_renkli, R.layout.w_gs_yay, R.layout.w_gs_halka, R.layout.w_gs_ufuk, R.layout.w_gs_kapsul, R.layout.w_gs_serit, R.layout.w_gs_kare -> "gs"
         R.layout.w_at_genis, R.layout.w_at_kare, R.layout.w_at_serit, R.layout.w_at_dikey, R.layout.w_at_buyuk -> "gs"
         R.layout.w_hv_cbeyaz, R.layout.w_hv_ckart, R.layout.w_hv_cince, R.layout.w_hv_chap, R.layout.w_hv_ckare, R.layout.w_hv_cdikey, R.layout.w_hv_cgenis -> "gs"
         R.layout.w_hv_kolon, R.layout.w_hv_ufuk, R.layout.w_hv_kose, R.layout.w_hv_cerceve, R.layout.w_hv_ikili, R.layout.w_hv_akordiyon, R.layout.w_hv_katlanir, R.layout.w_hv_hap, R.layout.w_hv_kare, R.layout.w_hv_dikey, R.layout.w_hv_serit, R.layout.w_hv_inceuzun, R.layout.w_hv_pano -> "gs"
@@ -175,7 +176,7 @@ class EditActivity : Activity() {
         Registry.ALL.forEachIndexed { idx, e ->
             if (e.size != size) return@forEachIndexed
             val dk = Hide.designKey(e)
-            if (e != cur && !visible(Hide.DESIGN, dk)) return@forEachIndexed
+            if (e != cur && (!visible(Hide.DESIGN, dk) || Hide.isDup(e))) return@forEachIndexed
             r.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(dp(5), dp(5), dp(5), dp(5))
                 if (Hide.has(this@EditActivity, Hide.DESIGN, dk)) alpha = .4f
@@ -249,6 +250,14 @@ class EditActivity : Activity() {
             }
             "gs" -> {
                 val s = section("Logo ve detaylar", "Logo tüm sarı-kırmızı widget'larda ortak kullanılır.")
+                val cn = current()?.cls?.simpleName ?: ""
+                if (cn.startsWith("W_Ref")) {
+                    row(s, "Zemin teması")
+                    chips(s, arrayOf("Koyu", "Açık", "Bordo"), read { Cfg.int(this, "refTheme", -1) }.let { if (it in 0..2) it else when (cn.last()) { 'l' -> 1; 'b' -> 2; else -> 0 } }) { putI("refTheme", it) }
+                } else if (cn.startsWith("W_Hv") || cn.startsWith("W_Gs")) {
+                    row(s, "Zemin teması", "Başka renkler ve dokular için Zemin sekmesi.")
+                    chips(s, arrayOf("Koyu", "Beyaz", "Bordo"), read { Cfg.int(this, "hvTheme", -1) }) { putI("hvTheme", it) }
+                }
                 s.addView(TextView(this).apply {
                     text = if (GS.logoFile(this@EditActivity).exists()) "Logoyu değiştir" else "Logo seç (galeriden)"
                     textSize = 15f; setTextColor(android.graphics.Color.rgb(30, 22, 10)); gravity = Gravity.CENTER
@@ -280,6 +289,8 @@ class EditActivity : Activity() {
             }
             "chalk" -> {
                 val s = section("İçerik", "Tahta tasarımlarında yazılar varsayılan olarak tebeşir dokulu; Yazı sekmesinden değiştirebilirsin.")
+                row(s, "Tahta")
+                chips(s, arrayOf("Kara tahta", "Yeşil tahta", "Kraft kağıt"), read { Cfg.int(this, "chalkTheme", -1) }.let { if (it in 0..2) it else when (current()?.cls?.simpleName) { "W_TahtaWg", "W_TahtaSg" -> 1; "W_TahtaWk" -> 2; else -> 0 } }) { putI("chalkTheme", it) }
                 s.addView(Ui.check(this, "Saatin altındaki sarı-kırmızı tebeşir çizgisi", read { Cfg.int(this, "chalkLine", 0) == 0 }) { putI("chalkLine", if (it) 0 else 1) })
                 row(s, "Gösterilecekler")
                 val keys = arrayOf("loc", "date", "desc", "feels", "hl", "rain", "fc")
@@ -664,7 +675,7 @@ class EditActivity : Activity() {
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {

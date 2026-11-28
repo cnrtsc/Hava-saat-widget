@@ -55,6 +55,13 @@ class W_Cumle : BaseWidget()
 class W_Pil : BaseWidget()
 class W_Takvim : BaseWidget()
 class W_Kilitince : BaseWidget()
+class W_GsRenkli : BaseWidget()
+class W_GsYay : BaseWidget()
+class W_GsHalka : BaseWidget()
+class W_GsUfuk : BaseWidget()
+class W_GsKapsul : BaseWidget()
+class W_GsSerit : BaseWidget()
+class W_GsKare : BaseWidget()
 class W_AtGenis : BaseWidget()
 class W_AtKare : BaseWidget()
 class W_AtSerit : BaseWidget()
@@ -247,19 +254,19 @@ object Registry {
         Entry(W_ProTd::class.java, "Pro ince koyu", R.layout.w_pro_td, "c", R.drawable.prev_pro_td),
         Entry(W_ProTl::class.java, "Pro ince açık", R.layout.w_pro_tl, "c", R.drawable.prev_pro_tl),
         Entry(W_ProG::class.java, "Pro bir bakışta", R.layout.w_pro_g, "w", R.drawable.prev_pro_g),
-        Entry(W_RefPd::class.java, "Panel koyu", R.layout.w_ref_pd, "w", R.drawable.prev_ref_pd),
+        Entry(W_RefPd::class.java, "Panel", R.layout.w_ref_pd, "w", R.drawable.prev_ref_pd),
         Entry(W_RefPl::class.java, "Panel açık", R.layout.w_ref_pl, "w", R.drawable.prev_ref_pl),
         Entry(W_RefPb::class.java, "Panel bordo", R.layout.w_ref_pb, "w", R.drawable.prev_ref_pb),
-        Entry(W_RefGd::class.java, "Altın çizgi koyu", R.layout.w_ref_gd, "w", R.drawable.prev_ref_gd),
+        Entry(W_RefGd::class.java, "Altın çizgi", R.layout.w_ref_gd, "w", R.drawable.prev_ref_gd),
         Entry(W_RefGl::class.java, "Altın çizgi açık", R.layout.w_ref_gl, "w", R.drawable.prev_ref_gl),
         Entry(W_RefGb::class.java, "Altın çizgi bordo", R.layout.w_ref_gb, "w", R.drawable.prev_ref_gb),
-        Entry(W_RefBd::class.java, "Boya koyu", R.layout.w_ref_bd, "w", R.drawable.prev_ref_bd),
+        Entry(W_RefBd::class.java, "Boya", R.layout.w_ref_bd, "w", R.drawable.prev_ref_bd),
         Entry(W_RefBl::class.java, "Boya açık", R.layout.w_ref_bl, "w", R.drawable.prev_ref_bl),
         Entry(W_RefBb::class.java, "Boya bordo", R.layout.w_ref_bb, "w", R.drawable.prev_ref_bb),
-        Entry(W_TahtaWs::class.java, "Kara tahta", R.layout.w_tahta_ws, "w", R.drawable.prev_tahta_ws),
+        Entry(W_TahtaWs::class.java, "Tahta", R.layout.w_tahta_ws, "w", R.drawable.prev_tahta_ws),
         Entry(W_TahtaWg::class.java, "Yeşil tahta", R.layout.w_tahta_wg, "w", R.drawable.prev_tahta_wg),
         Entry(W_TahtaWk::class.java, "Kraft not", R.layout.w_tahta_wk, "w", R.drawable.prev_tahta_wk),
-        Entry(W_TahtaSs::class.java, "Kara tahta kare", R.layout.w_tahta_ss, "s", R.drawable.prev_tahta_ss),
+        Entry(W_TahtaSs::class.java, "Tahta kare", R.layout.w_tahta_ss, "s", R.drawable.prev_tahta_ss),
         Entry(W_TahtaSg::class.java, "Yeşil tahta kare", R.layout.w_tahta_sg, "s", R.drawable.prev_tahta_sg),
         Entry(W_TahtaC::class.java, "Tahta şerit", R.layout.w_tahta_c, "c", R.drawable.prev_tahta_c),
         Entry(W_HvKolon::class.java, "Kolon", R.layout.w_hv_kolon, "w", R.drawable.prev_hv_kolon),
@@ -287,6 +294,13 @@ object Registry {
         Entry(W_AtSerit::class.java, "Atmosfer şerit", R.layout.w_at_serit, "c", R.drawable.prev_at_serit),
         Entry(W_AtDikey::class.java, "Atmosfer dikey", R.layout.w_at_dikey, "d", R.drawable.prev_at_dikey),
         Entry(W_AtBuyuk::class.java, "Atmosfer büyük", R.layout.w_at_buyuk, "x", R.drawable.prev_at_buyuk),
+        Entry(W_GsRenkli::class.java, "Renkli ayraç", R.layout.w_gs_renkli, "w", R.drawable.prev_gs_renkli),
+        Entry(W_GsYay::class.java, "Yay köşe", R.layout.w_gs_yay, "w", R.drawable.prev_gs_yay),
+        Entry(W_GsHalka::class.java, "Halka", R.layout.w_gs_halka, "w", R.drawable.prev_gs_halka),
+        Entry(W_GsUfuk::class.java, "Ufuk çizgisi", R.layout.w_gs_ufuk, "w", R.drawable.prev_gs_ufuk),
+        Entry(W_GsKapsul::class.java, "Kapsül", R.layout.w_gs_kapsul, "w", R.drawable.prev_gs_kapsul),
+        Entry(W_GsSerit::class.java, "Sarı-kırmızı şerit", R.layout.w_gs_serit, "c", R.drawable.prev_gs_serit),
+        Entry(W_GsKare::class.java, "Sarı-kırmızı kare", R.layout.w_gs_kare, "s", R.drawable.prev_gs_kare),
         Entry(W_CZarf::class.java, "Zarf", R.layout.w_card_zarf, "w", R.drawable.prev_czarf),
         Entry(W_CPola::class.java, "Polaroid", R.layout.w_card_pola, "w", R.drawable.prev_cpola),
         Entry(W_CBilet::class.java, "Bilet", R.layout.w_card_bilet, "w", R.drawable.prev_cbilet),

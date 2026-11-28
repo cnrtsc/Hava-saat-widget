@@ -580,6 +580,34 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_at_buyuk" />
         </receiver>
+        <receiver android:name=".W_GsRenkli" android:exported="true" android:label="Renkli ayraç">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_renkli" />
+        </receiver>
+        <receiver android:name=".W_GsYay" android:exported="true" android:label="Yay köşe">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_yay" />
+        </receiver>
+        <receiver android:name=".W_GsHalka" android:exported="true" android:label="Halka">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_halka" />
+        </receiver>
+        <receiver android:name=".W_GsUfuk" android:exported="true" android:label="Ufuk çizgisi">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_ufuk" />
+        </receiver>
+        <receiver android:name=".W_GsKapsul" android:exported="true" android:label="Kapsül">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_kapsul" />
+        </receiver>
+        <receiver android:name=".W_GsSerit" android:exported="true" android:label="Sarı-kırmızı şerit">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_serit" />
+        </receiver>
+        <receiver android:name=".W_GsKare" android:exported="true" android:label="Sarı-kırmızı kare">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_kare" />
+        </receiver>
         <receiver android:name=".W_Noktamatris" android:exported="true" android:label="Nokta matris">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_noktamatris" />

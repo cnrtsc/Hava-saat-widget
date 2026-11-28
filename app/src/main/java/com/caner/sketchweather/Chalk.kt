@@ -28,7 +28,8 @@ object Chalk {
 
     private val bmpCache = HashMap<Int, Bitmap>()
 
-    fun render(c: Context, w: Weather?, wdp: Int, hdp: Int, theme: Int, form: Int): Bitmap {
+    fun render(c: Context, w: Weather?, wdp: Int, hdp: Int, theme0: Int, form: Int): Bitmap {
+        val theme = Cfg.int(c, "chalkTheme", -1).let { if (it in 0..2) it else theme0 }
         val k = 2.5f
         val Wi = (wdp.coerceIn(80, 560) * k).toInt(); val Hi = (hdp.coerceIn(40, 420) * k).toInt()
         val b = Bitmap.createBitmap(Wi, Hi, Bitmap.Config.ARGB_8888)

@@ -155,4 +155,11 @@
     <string name="desc_at_serit">Atmosfer şerit · 4x1</string>
     <string name="desc_at_dikey">Atmosfer dikey · 2x3</string>
     <string name="desc_at_buyuk">Atmosfer büyük · 4x4</string>
+    <string name="desc_gs_renkli">Renkli ayraç · 4x2</string>
+    <string name="desc_gs_yay">Yay köşe · 4x2</string>
+    <string name="desc_gs_halka">Halka · 4x2</string>
+    <string name="desc_gs_ufuk">Ufuk çizgisi · 4x2</string>
+    <string name="desc_gs_kapsul">Kapsül · 4x2</string>
+    <string name="desc_gs_serit">Sarı-kırmızı şerit · 4x1</string>
+    <string name="desc_gs_kare">Sarı-kırmızı kare · 2x2</string>
 </resources>

@@ -200,7 +200,7 @@ class MainActivity : Activity() {
         val showH = Hide.showHidden(this)
         if (hiddenN > 0) s.addView(Ui.check(this, "Gizlenen ve eski tasarımları da göster ($hiddenN)", showH) { Hide.setShowHidden(this, it); build() })
         for ((size, title) in Registry.SIZE_TITLES) {
-            val list = Registry.ALL.filter { it.size == size && (showH || !Hide.has(this, Hide.DESIGN, Hide.designKey(it))) }
+            val list = Registry.ALL.filter { it.size == size && !Hide.isDup(it) && (showH || !Hide.has(this, Hide.DESIGN, Hide.designKey(it))) }
                 .sortedByDescending { favs().contains(it.cls.name) }
             if (list.isEmpty()) continue
             s.addView(Ui.label(this, title))

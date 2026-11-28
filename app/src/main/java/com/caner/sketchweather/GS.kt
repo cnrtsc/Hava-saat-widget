@@ -1092,7 +1092,7 @@ object GS {
         val Wi = (wdp.coerceIn(80, 560) * k).toInt(); val Hi = (hdp.coerceIn(60, 420) * k).toInt()
         val b = Bitmap.createBitmap(Wi, Hi, Bitmap.Config.ARGB_8888)
         val cv = TCanvas(b)
-        val theme = (kind - 80) % 3          // 0 koyu, 1 açık, 2 bordo
+        val theme = Cfg.int(c, "refTheme", -1).let { if (it in 0..2) it else (kind - 80) % 3 }  // 0 koyu, 1 açık, 2 bordo
         val family = (kind - 80) / 3         // 0 panel, 1 altın, 2 boya
         val light = theme == 1
         val bgCol = when (theme) { 1 -> Color.rgb(250, 248, 244); 2 -> Color.rgb(110, 8, 30); else -> Color.rgb(16, 16, 18) }

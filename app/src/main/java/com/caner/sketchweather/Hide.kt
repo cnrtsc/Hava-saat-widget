@@ -22,14 +22,18 @@ object Hide {
     fun designKey(e: Entry) = e.cls.simpleName
 
     /** Listede görünmeye devam edecek seçkin tasarımlar; geri kalanı bir kez gizlenir (silinmez, "göster" ile açılır). */
-    private val KEEP = setOf("W_AtGenis", "W_AtKare", "W_AtSerit", "W_AtDikey", "W_AtBuyuk",
-        "W_HvCerceve", "W_Origamikart", "W_RefPd", "W_RefGd", "W_RefBd", "W_TahtaWs")
+    private val KEEP = setOf("W_AtGenis", "W_AtKare", "W_AtSerit", "W_AtBuyuk",
+        "W_HvCerceve", "W_Origamikart", "W_RefPd", "W_RefGd", "W_RefBd", "W_TahtaWs", "W_TahtaSs",
+        "W_GsRenkli", "W_GsYay", "W_GsHalka", "W_GsUfuk", "W_GsKapsul", "W_GsSerit", "W_GsKare")
+    /** Başka bir tasarımın sadece zemin/renk farkı olan kopyaları: listede hiç gösterilmez (zemin ayarından seçilir). */
+    private val DUP = setOf("W_TahtaWg", "W_TahtaWk", "W_TahtaSg", "W_RefPl", "W_RefPb", "W_RefGl", "W_RefGb", "W_RefBl", "W_RefBb", "W_HvCbeyaz", "W_HvCkart")
+    fun isDup(e: Entry) = designKey(e) in DUP
     fun curate(c: Context) {
         val p = WeatherRepo.prefs(c)
-        if (p.getInt("curated", 0) >= 34) return
+        if (p.getInt("curated", 0) >= 35) return
         val s = all(c, DESIGN).toMutableSet()
         for (e in Registry.ALL) if (designKey(e) !in KEEP) s.add(designKey(e))
-        p.edit().putStringSet(key(DESIGN), s).putInt("curated", 34).apply()
+        p.edit().putStringSet(key(DESIGN), s).putInt("curated", 35).apply()
         try { syncComponents(c) } catch (x: Exception) { }
     }
 
@@ -43,7 +47,7 @@ object Hide {
         for (e in Registry.ALL) {
             val cn = ComponentName(c, e.cls)
             val inUse = try { mgr.getAppWidgetIds(cn).isNotEmpty() } catch (x: Exception) { true }
-            val want = if (hidden.contains(designKey(e)) && !inUse) PackageManager.COMPONENT_ENABLED_STATE_DISABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            val want = if ((hidden.contains(designKey(e)) || isDup(e)) && !inUse) PackageManager.COMPONENT_ENABLED_STATE_DISABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
             try { if (pm.getComponentEnabledSetting(cn) != want) pm.setComponentEnabledSetting(cn, want, PackageManager.DONT_KILL_APP) } catch (x: Exception) { }
         }
     }
