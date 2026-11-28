@@ -177,6 +177,11 @@ object Widgets {
         R.layout.w_hv_ckare to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_hv_cdikey to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_hv_cgenis to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_at_genis to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_at_kare to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_at_serit to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_at_dikey to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_at_buyuk to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_card_zarf to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_card_pola to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_card_bilet to Spec(30f, 30f, 11f, "EEE"),
@@ -201,6 +206,11 @@ object Widgets {
         R.layout.w_compact3 to Spec(30f, 18f, 11f, "EEE")
     )
     private val DIAL_LAYOUTS = setOf(
+        R.layout.w_at_buyuk,
+        R.layout.w_at_dikey,
+        R.layout.w_at_serit,
+        R.layout.w_at_kare,
+        R.layout.w_at_genis,
         R.layout.w_hv_cgenis,
         R.layout.w_hv_cdikey,
         R.layout.w_hv_ckare,
@@ -841,6 +851,11 @@ object Widgets {
             R.layout.w_hv_ckare -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.CER_KARE)))
             R.layout.w_hv_cdikey -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.CER_DIKEY)))
             R.layout.w_hv_cgenis -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.CER_GENIS)))
+            R.layout.w_at_genis -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.AT_GENIS)))
+            R.layout.w_at_kare -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.AT_KARE)))
+            R.layout.w_at_serit -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.AT_SERIT)))
+            R.layout.w_at_dikey -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.AT_DIKEY)))
+            R.layout.w_at_buyuk -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.AT_BUYUK)))
             R.layout.w_card_zarf -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Cards.render(c, w, wdp, hdp, Cards.ZARF)))
             R.layout.w_card_pola -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Cards.render(c, w, wdp, hdp, Cards.POLA)))
             R.layout.w_card_bilet -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Cards.render(c, w, wdp, hdp, Cards.BILET)))

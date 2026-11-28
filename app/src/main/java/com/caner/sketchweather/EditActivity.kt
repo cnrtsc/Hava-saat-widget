@@ -74,6 +74,7 @@ class EditActivity : Activity() {
         R.layout.w_asym_big, R.layout.w_asym_edit, R.layout.w_asym_vert, R.layout.w_asym_collage -> "asym"
         R.layout.w_card_zarf, R.layout.w_card_pola, R.layout.w_card_bilet, R.layout.w_card_takvimy, R.layout.w_card_akor, R.layout.w_card_etiket, R.layout.w_card_yigin -> "card"
         R.layout.w_anim -> "anim"
+        R.layout.w_at_genis, R.layout.w_at_kare, R.layout.w_at_serit, R.layout.w_at_dikey, R.layout.w_at_buyuk -> "gs"
         R.layout.w_hv_cbeyaz, R.layout.w_hv_ckart, R.layout.w_hv_cince, R.layout.w_hv_chap, R.layout.w_hv_ckare, R.layout.w_hv_cdikey, R.layout.w_hv_cgenis -> "gs"
         R.layout.w_hv_kolon, R.layout.w_hv_ufuk, R.layout.w_hv_kose, R.layout.w_hv_cerceve, R.layout.w_hv_ikili, R.layout.w_hv_akordiyon, R.layout.w_hv_katlanir, R.layout.w_hv_hap, R.layout.w_hv_kare, R.layout.w_hv_dikey, R.layout.w_hv_serit, R.layout.w_hv_inceuzun, R.layout.w_hv_pano -> "gs"
         R.layout.w_tahta_ws, R.layout.w_tahta_wg, R.layout.w_tahta_wk, R.layout.w_tahta_ss, R.layout.w_tahta_sg, R.layout.w_tahta_c -> "chalk"
@@ -342,7 +343,7 @@ class EditActivity : Activity() {
     }
 
     /* ---------- 3. Arka plan ---------- */
-    private val BG_KINDS = arrayOf("Tasarımın kendi zemini", "Şeffaf", "Düz renk", "Degrade", "Havaya göre", "Gökyüzü resmi", "Kağıt dokusu", "Doku")
+    private val BG_KINDS = arrayOf("Tasarımın kendi zemini", "Şeffaf", "Düz renk", "Degrade", "Havaya göre", "Gökyüzü resmi", "Kağıt dokusu", "Doku", "Hazır degrade", "Havaya göre (sade)")
 
     private fun bgKind(cat: String): Int {
         val ubg = read { Decor.mode(this) }
@@ -406,6 +407,23 @@ class EditActivity : Activity() {
                     chips(s, Decor.TONE_NAMES, read { Decor.tone(this) }) { putI("ubgTone", it) }
                     if (read { Decor.tone(this) } == 3) { row(s, "Ton rengi"); chips(s, Decor.SWATCH_NAMES, read { Decor.swatch(this) }) { putI("ubgColor", it) } }
                 }
+                if (k == 8) {
+                    row(s, "Degrade", "Açık degradelerde (Buz, Kum, Şampanya, Şafak) yazı rengini koyu seç.")
+                    val cur = read { Decor.grad(this) }
+                    val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    Decor.GRAD_NAMES.forEachIndexed { i, n ->
+                        r.addView(card(i == cur, { putI("ubgGrad", i); build() }).apply {
+                            addView(ImageView(this@EditActivity).apply {
+                                val b = android.graphics.Bitmap.createBitmap(dp(76), dp(44), android.graphics.Bitmap.Config.ARGB_8888)
+                                Decor.drawGrad(android.graphics.Canvas(b), android.graphics.RectF(0f, 0f, b.width.toFloat(), b.height.toFloat()), i)
+                                setImageBitmap(b); layoutParams = LinearLayout.LayoutParams(dp(76), dp(44))
+                            })
+                            addView(TextView(this@EditActivity).apply { text = n; textSize = 11f; setTextColor(Ui.MUTED) })
+                        })
+                    }
+                    s.addView(HorizontalScrollView(this).apply { addView(r) })
+                }
+                if (k == 9) s.addView(TextView(this).apply { text = "Güneşte mavi, gece lacivert, yağmurda gri-mavi, karda buz mavisi… süssüz, yumuşak bir degrade."; setTextColor(Ui.MUTED); textSize = 12f })
                 s.addView(Ui.slider(this, { "Doluluk: %$it" }, read { Decor.op(this) }) { putI("ubgOp", it) })
             }
         }
@@ -646,7 +664,7 @@ class EditActivity : Activity() {
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {

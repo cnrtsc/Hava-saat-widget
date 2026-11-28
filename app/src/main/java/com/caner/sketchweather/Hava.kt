@@ -28,7 +28,9 @@ object Hava {
     const val KARE = 5; const val DIKEY = 6; const val SERIT = 7; const val PANO = 8
     const val AKORDIYON = 9; const val KATLANIR = 10; const val HAP = 11; const val INCE = 12
     const val CER_BEYAZ = 13; const val CER_INCE = 14; const val CER_HAP = 15; const val CER_KARE = 16; const val CER_DIKEY = 17; const val CER_GENIS = 18; const val CER_KART = 19
-    private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33
+    const val AT_GENIS = 20; const val AT_KARE = 21; const val AT_SERIT = 22; const val AT_DIKEY = 23; const val AT_BUYUK = 24
+    private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33; private const val SH_GLOSS = 34; private const val SH_LINE = 35
+    private fun isAt(f: Int) = f in AT_GENIS..AT_BUYUK
 
     private val tr = Locale("tr", "TR")
     private val RED = Color.rgb(169, 4, 50); private val YEL = Color.rgb(253, 185, 18)
@@ -51,34 +53,38 @@ object Hava {
         val W = Wi.toFloat(); val H = Hi.toFloat()
         val (bw, bh) = when (form) {
             KARE, CER_KARE -> 170f to 170f; DIKEY -> 170f to 250f; CER_DIKEY -> 170f to 270f; SERIT, CER_INCE, CER_HAP -> 360f to 90f
-            PANO -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; else -> 360f to 190f
+            PANO, AT_BUYUK -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; AT_KARE -> 170f to 170f; AT_SERIT -> 360f to 90f; AT_DIKEY -> 170f to 260f
+            else -> 360f to 190f
         }
         val sx = W / bw; val sy = H / bh; val u = min(sx, sy)
         val op = Style.opacity(c) / 100f
         val th = when (form) { UFUK, DIKEY, KATLANIR -> BORDO; KOSE, KARE -> LIGHT; CER_BEYAZ, CER_KARE, CER_GENIS -> WHITE; else -> DARK }
-        val rad = if (form == CER_HAP) H / 2 else min(22 * u, H / 2)
+        val rad = if (form == CER_HAP) H / 2 else min((if (isAt(form)) 26 else 22) * u, H / 2)
         val clip = Path().apply { addRoundRect(RectF(0f, 0f, W, H), rad, rad, Path.Direction.CW) }
-        if (op > .02f && form != AKORDIYON && form != KATLANIR) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
-        Ink.setBg(if (op >= .5f) th.bg else null)
+        if (op > .02f && isAt(form)) { cv.save(); cv.clipPath(clip); Decor.atmos(cv, RectF(0f, 0f, W, H), w, (op * 255).toInt()); cv.restore() }
+        else if (op > .02f && form != AKORDIYON && form != KATLANIR) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
+        Ink.setBg(if (op >= .5f && !isAt(form)) th.bg else null)
         val ink = Ink.get(c, Ink.TEXT) ?: Style.textColor(c) ?: th.ink
-        val sub = Ink.get(c, Ink.SUB) ?: th.sub
+        val sub = Ink.get(c, Ink.SUB) ?: if (isAt(form)) Color.argb(200, 255, 255, 255) else th.sub
         val id = Cfg.current(); val pr = WeatherRepo.prefs(c)
         fun has(key: String) = id != null && pr.contains(Cfg.wkey(id, key))
-        val defClock = when (form) { KOLON, PANO -> R.font.f_outfit_c; UFUK -> R.font.f_barlowb_c; else -> R.font.f_outfitb_c }
+        val at = isAt(form)
+        val defClock = when { at -> R.font.f_advent_c; form == KOLON || form == PANO -> R.font.f_outfit_c; form == UFUK -> R.font.f_barlowb_c; else -> R.font.f_outfitb_c }
         val clockTf = if (has("font")) Style.clockTypeface(c, Style.font(c)) else c.resources.getFont(defClock)
-        val tempTf = if (has("font")) Style.clockTypeface(c, Style.font(c)) else c.resources.getFont(R.font.f_outfit_c)
+        val tempTf = if (has("font")) Style.clockTypeface(c, Style.font(c)) else c.resources.getFont(if (at) R.font.f_advent_c else R.font.f_outfit_c)
         val customText = has("font") || has("textFont")
-        val textTf = if (customText) Style.textTypeface(c, Style.font(c)) else c.resources.getFont(R.font.f_outfit_t)
-        val boldTf = if (customText) textTf else c.resources.getFont(R.font.f_outfitb_c)
+        val textTf = if (customText) Style.textTypeface(c, Style.font(c)) else c.resources.getFont(if (at) R.font.f_advent_t else R.font.f_outfit_t)
+        val boldTf = if (customText || at) textTf else c.resources.getFont(R.font.f_outfitb_c)
         val x = X(c, w, cv, sx, sy, u, op, th, ink, sub, Ink.get(c, Ink.TEMP) ?: ink, clockTf, tempTf, textTf, boldTf, customText,
             op < .45f, Style.iconScale(c), GS.lineStyle(c) != 4,
-            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE -> SH_BOLD; CER_HAP -> SH_BADGE; else -> SH_REAL })
+            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK -> SH_GLOSS; else -> SH_REAL })
         cv.save(); cv.clipPath(clip)
         when (form) {
             UFUK -> ufuk(x); KOSE -> kose(x); CERCEVE -> cerceve(x); IKILI -> ikili(x); KARE -> kare(x); DIKEY -> dikey(x)
             SERIT -> serit(x); PANO -> pano(x); AKORDIYON -> akordiyon(x); KATLANIR -> katlanir(x); HAP -> hap(x); INCE -> ince(x)
             CER_BEYAZ -> cerceve(x); CER_INCE -> cInce(x, false); CER_HAP -> cInce(x, true); CER_KARE -> cKare(x); CER_DIKEY -> cDikey(x)
             CER_GENIS -> cGenis(x); CER_KART -> cKart(x)
+            AT_GENIS -> atGenis(x); AT_KARE -> atKare(x); AT_SERIT -> atSerit(x); AT_DIKEY -> atDikey(x); AT_BUYUK -> atBuyuk(x)
             else -> kolon(x)
         }
         cv.restore()
@@ -151,10 +157,10 @@ object Hava {
         var tc = tempCap(x, tempSize)
         val avail = bottom - top
         fun need() = d + 6f + tc + ls.size * lineGap
-        if (need() > avail) tc = max(14f, avail - d - 6f - ls.size * lineGap)
-        if (need() > avail) ls = emptyList()
-        if (need() > avail) tc = max(14f, avail - d - 6f)
-        if (need() > avail) d = max(box * .7f, avail - 6f - tc)
+        // Önce ek satırlar gizlenir, sonra derece (en az 22dp) küçülür, en son ikon küçülür.
+        while (need() > avail && ls.isNotEmpty()) ls = ls.dropLast(1)
+        if (need() > avail) tc = max(min(tc, 22f), avail - d - 6f)
+        if (need() > avail) d = max(box * .6f, avail - 6f - tc)
         x.w?.let { iconAt(x, it.code, it.isDay, cx, top + d / 2, d) }
         val base = top + d + 6f + tc
         temp(x, cx, base, tc / .74f / Ink.tempScale(x.c) * 1.0001f, colW, base - tc - 1f, 'c')
@@ -568,6 +574,116 @@ object Hava {
             t(x, dn(d), cx - 44f, 250f, 12.5f, maxW = 30f, bold = true)
             icon(x, d.code, true, cx - 2f, 245f, 18f, 24f)
             t(x, "${d.max}°/${d.min}°", cx + 46f, 250f, 12f, x.sub, 'r', 38f)
+        }
+    }
+    /* ================= Atmosfer serisi: büyük parlak ikon, ince yazı, havaya göre sade degrade ================= */
+
+    private fun customIcons(x: X): Boolean {
+        val id = Cfg.current() ?: return false; val p = WeatherRepo.prefs(x.c)
+        return p.contains(Cfg.wkey(id, "iconShape")) || p.contains(Cfg.wkey(id, "iconStyle"))
+    }
+    /** Tahmin satırı ikonu: kullanıcı set seçmediyse ince çizgi ikon, ikincil yazı renginde. */
+    private fun fcIcon(x: X, code: Int, cxd: Float, cyd: Float, sizeDp: Float) {
+        if (customIcons(x)) { iconAt(x, code, true, cxd, cyd, sizeDp); return }
+        try {
+            val b = android.graphics.BitmapFactory.decodeResource(x.c.resources, Style.iconOf(SH_LINE, 0, code, true)) ?: return
+            val sz = sizeDp * x.u; val cx = x.px(cxd); val cy = x.py(cyd)
+            x.cv.drawBitmap(b, null, RectF(cx - sz / 2, cy - sz / 2, cx + sz / 2, cy + sz / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
+                colorFilter = android.graphics.PorterDuffColorFilter(x.sub, PorterDuff.Mode.SRC_IN); alpha = 230 })
+        } catch (e: Exception) { }
+    }
+    private fun cond(x: X) = if (!Combo.show(x.c, "desc")) "" else x.w?.let { WeatherRepo.label(it.code) } ?: ""
+    private fun hasLogo(x: X) = GS.logoFile(x.c).exists()
+    private fun hairA(x: X, x0: Float, y0: Float, x1: Float, y1: Float) =
+        x.cv.drawRect(x.px(x0), x.py(y0), max(x.px(x1), x.px(x0) + max(1f, .6f * x.u)), max(x.py(y1), x.py(y0) + max(1f, .6f * x.u)),
+            Paint().apply { color = x.sub; alpha = 70 })
+    private fun pinLoc(x: X, s: String, xd: Float, yd: Float, size: Float, a: Char, maxW: Float) {
+        if (s.isEmpty()) return
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = x.textTf; textSize = size * x.u * min(Combo.textMul, 1.2f) }
+        var tw = min(p.measureText(s), (maxW - size * .9f) * x.sx)
+        val pin = size * .62f * x.u
+        val left = when (a) { 'c' -> x.px(xd) - (tw + pin * 1.3f) / 2; 'r' -> x.px(xd) - tw - pin * 1.3f; else -> x.px(xd) }
+        val pcx = left + pin / 2; val pcy = x.py(yd) - size * .38f * x.u
+        val pp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ink.get(x.c, Ink.LOC) ?: x.ink; style = Paint.Style.STROKE; strokeWidth = max(1.2f, size * .09f * x.u) }
+        x.cv.drawCircle(pcx, pcy, pin * .42f, pp)
+        x.cv.drawCircle(pcx, pcy, pin * .12f, Paint(pp).apply { style = Paint.Style.FILL })
+        t(x, s, (left + pin * 1.3f) / x.sx, yd, size, Ink.get(x.c, Ink.LOC) ?: x.ink, 'l', tw / x.sx + 1f)
+    }
+
+    /** Atmosfer (4x2): solda büyük ikon ve durum, sağda konum, ince saat, tarih, derece ve ek bilgi. */
+    private fun atGenis(x: X) {
+        val w = x.w
+        val d = min(124f * x.isc, 156f)
+        w?.let { iconAt(x, it.code, it.isDay, 84f, 84f, d) }
+        t(x, cond(x), 84f, 178f, 12.5f, x.sub, 'c', 150f)
+        val logo = hasLogo(x)
+        if (logo) logo(x, 334f, 30f, 10f)
+        pinLoc(x, loc(x), 176f, 34f, 13f, 'l', if (logo) 140f else 168f)
+        clock(x, 174f, 94f, 62f, 172f, 44f)
+        t(x, date(x, "EEEE, d MMMM"), 176f, 114f, 12f, x.sub, maxW = 168f)
+        hairA(x, 176f, 126f, 344f, 126f)
+        val f = feels(x); val r = rain(x)
+        val rw = if (f != null || r != null) 76f else 0f
+        temp(x, 174f, 172f, 46f, 344f - 174f - rw, 134f)
+        if (f != null) t(x, "His $f°", 344f, 154f, 12f, x.sub, 'r', 74f)
+        if (r != null) t(x, "Yağış %$r", 344f, if (f != null) 172f else 154f, 12f, x.sub, 'r', 74f)
+    }
+
+    /** Atmosfer kare (2x2): üstte konum, saat ve tarih; altta büyük ikon ve derece. */
+    private fun atKare(x: X) {
+        val w = x.w
+        pinLoc(x, loc(x), 16f, 26f, 11.5f, 'l', 138f)
+        clock(x, 14f, 70f, 44f, 142f, 34f)
+        t(x, date(x, "EEE, d MMM"), 16f, 88f, 11f, x.sub, maxW = 142f)
+        val d = min(64f * x.isc, 70f)
+        w?.let { iconAt(x, it.code, it.isDay, 12f + d / 2, 164f - d / 2, d) }
+        val tx = 12f + d + 4f
+        temp(x, 158f, 152f, 40f, 158f - tx, 104f, 'r')
+    }
+
+    /** Atmosfer şerit (4x1): büyük ikon, derece | ince saat | konum ve tarih. */
+    private fun atSerit(x: X) {
+        val w = x.w
+        val d = min(70f * x.isc, 84f)
+        w?.let { iconAt(x, it.code, it.isDay, 12f + d / 2, 45f, d) }
+        val tx = 12f + d + 2f
+        temp(x, tx, 60f, 40f, 156f - tx - 4f, 24f)
+        hairA(x, 158f, 22f, 158f, 68f)
+        clock(x, 168f, 60f, 42f, 104f, 22f)
+        t(x, loc(x), 344f, 40f, 12f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'r', 68f)
+        t(x, date(x, "EEE, d MMM"), 344f, 58f, 11f, x.sub, 'r', 68f)
+    }
+
+    /** Atmosfer dikey (2x3): konum, saat, tarih; ortada büyük ikon; altında derece ve ek bilgi. */
+    private fun atDikey(x: X) {
+        pinLoc(x, loc(x), 85f, 30f, 12f, 'c', 146f)
+        clock(x, 85f, 84f, 52f, 146f, 40f, 'c')
+        t(x, date(x, "EEEE, d MMMM"), 85f, 104f, 11.5f, x.sub, 'c', 146f)
+        stack(x, 85f, 114f, 250f, 74f, 104f, 42f, 146f, listOf(extras(x, true, " · "), cond(x)), 11f, 16f)
+    }
+
+    /** Atmosfer büyük (4x4): referans düzen — başlıkta konum, solda dev ikon, sağda saat ve derece, altta 3 gün. */
+    private fun atBuyuk(x: X) {
+        val w = x.w
+        val logo = hasLogo(x)
+        pinLoc(x, loc(x), 180f, 40f, 16f, 'c', if (logo) 250f else 300f)
+        if (logo) logo(x, 330f, 36f, 11f)
+        hairA(x, 24f, 56f, 336f, 56f)
+        val d = min(140f * x.isc, 168f)
+        w?.let { iconAt(x, it.code, it.isDay, 100f, 144f, d) }
+        t(x, cond(x), 100f, 246f, 13.5f, x.sub, 'c', 160f)
+        t(x, date(x, "EEEE, d MMMM"), 196f, 92f, 12.5f, x.sub, maxW = 140f)
+        clock(x, 194f, 148f, 58f, 142f, 100f)
+        hairA(x, 196f, 164f, 336f, 164f)
+        temp(x, 194f, 222f, 58f, 142f, 178f)
+        feels(x)?.let { t(x, "Hissedilen $it°", 196f, 246f, 12.5f, x.sub, maxW = 140f) }
+        rain(x)?.let { t(x, "Yağış %$it", 196f, if (feels(x) != null) 264f else 246f, 12.5f, x.sub, maxW = 140f) }
+        hairA(x, 24f, 282f, 336f, 282f)
+        days(x).forEachIndexed { i, dd ->
+            val cx = 76f + i * 104f
+            t(x, dn(dd), cx, 304f, 13f, x.ink, 'c', 90f)
+            fcIcon(x, dd.code, cx, 324f, 22f)
+            t(x, "${dd.max}° / ${dd.min}°", cx, 350f, 12f, x.sub, 'c', 90f)
         }
     }
 }

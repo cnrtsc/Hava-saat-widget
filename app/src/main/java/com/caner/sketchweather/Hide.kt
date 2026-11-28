@@ -21,6 +21,18 @@ object Hide {
 
     fun designKey(e: Entry) = e.cls.simpleName
 
+    /** Listede görünmeye devam edecek seçkin tasarımlar; geri kalanı bir kez gizlenir (silinmez, "göster" ile açılır). */
+    private val KEEP = setOf("W_AtGenis", "W_AtKare", "W_AtSerit", "W_AtDikey", "W_AtBuyuk",
+        "W_HvCerceve", "W_Origamikart", "W_RefPd", "W_RefGd", "W_RefBd", "W_TahtaWs")
+    fun curate(c: Context) {
+        val p = WeatherRepo.prefs(c)
+        if (p.getInt("curated", 0) >= 34) return
+        val s = all(c, DESIGN).toMutableSet()
+        for (e in Registry.ALL) if (designKey(e) !in KEEP) s.add(designKey(e))
+        p.edit().putStringSet(key(DESIGN), s).putInt("curated", 34).apply()
+        try { syncComponents(c) } catch (x: Exception) { }
+    }
+
     /**
      * Gizlenen tasarımları ana ekranın widget listesinden de kaldırır.
      * Ekranda kullanılan bir widget'ın bileşeni kapatılmaz (yoksa ekrandaki widget silinirdi).

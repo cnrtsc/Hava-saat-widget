@@ -560,6 +560,26 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_hv_cgenis" />
         </receiver>
+        <receiver android:name=".W_AtGenis" android:exported="true" android:label="Atmosfer">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_at_genis" />
+        </receiver>
+        <receiver android:name=".W_AtKare" android:exported="true" android:label="Atmosfer kare">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_at_kare" />
+        </receiver>
+        <receiver android:name=".W_AtSerit" android:exported="true" android:label="Atmosfer şerit">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_at_serit" />
+        </receiver>
+        <receiver android:name=".W_AtDikey" android:exported="true" android:label="Atmosfer dikey">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_at_dikey" />
+        </receiver>
+        <receiver android:name=".W_AtBuyuk" android:exported="true" android:label="Atmosfer büyük">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_at_buyuk" />
+        </receiver>
         <receiver android:name=".W_Noktamatris" android:exported="true" android:label="Nokta matris">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_noktamatris" />

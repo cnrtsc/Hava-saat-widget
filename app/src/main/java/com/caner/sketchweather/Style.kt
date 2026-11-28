@@ -13,7 +13,8 @@ object Style {
         "Unbounded", "Syne", "Dar grotesk", "Fraunces", "Space Mono", "Righteous", "Archivo Black",
         "Nokta (Doto)", "Big Shoulders", "JetBrains Mono", "Climate Crisis", "Gloock",
         "Sora", "Lexend", "Jakarta", "DM Sans", "Anton", "Oswald", "Teko", "Orbitron", "Chakra Petch", "Barlow dar",
-        "Tebeşir (Cabin Sketch)", "Kara tahta", "El yazısı Patrick", "Gochi el yazısı", "Rubik Mono", "Rubik eskitme", "Rubik çizim gölge", "Bungee", "Bungee 3D", "Michroma", "Major Mono", "Piksel", "Six Caps (uzun)", "Zen Dots", "Alfa Slab", "Comfortaa", "Nunito"
+        "Tebeşir (Cabin Sketch)", "Kara tahta", "El yazısı Patrick", "Gochi el yazısı", "Rubik Mono", "Rubik eskitme", "Rubik çizim gölge", "Bungee", "Bungee 3D", "Michroma", "Major Mono", "Piksel", "Six Caps (uzun)", "Zen Dots", "Alfa Slab", "Comfortaa", "Nunito",
+        "Advent ince", "Josefin ince", "Raleway ince", "Montserrat ince", "Urbanist ince", "Jost ince", "Poiret", "Exo ince", "Manrope ince"
     )
     private val CLOCK_FONTS = intArrayOf(
         0, R.font.f_outfit_c, R.font.f_manrope_c, R.font.f_poppins_c, R.font.f_bebas_c,
@@ -22,7 +23,8 @@ object Style {
         R.font.f_unbounded_c, R.font.f_syne_c, R.font.f_bricolage_c, R.font.f_fraunces_c, R.font.f_spacemono_c, R.font.f_righteous_c, R.font.f_archivo_c,
         R.font.f_doto_c, R.font.f_shoulders_c, R.font.f_jetbrains_c, R.font.f_climate_c, R.font.f_gloock_c,
         R.font.f_sora_c, R.font.f_lexend_c, R.font.f_jakarta_c, R.font.f_dmsans_c, R.font.f_anton_c, R.font.f_oswald_c, R.font.f_teko_c, R.font.f_orbitron_c, R.font.f_chakra_c, R.font.f_barlow_c,
-        R.font.f_sketch_c, R.font.f_fredericka_c, R.font.f_patrick_c, R.font.f_gochi_c, R.font.f_rubikmono_c, R.font.f_rubikdirt_c, R.font.f_rubikdoodle_c, R.font.f_bungee_c, R.font.f_bungeeshade_c, R.font.f_michroma_c, R.font.f_majormono_c, R.font.f_silk_c, R.font.f_sixcaps_c, R.font.f_zendots_c, R.font.f_alfaslab_c, R.font.f_comfortaa_c, R.font.f_nunito_c
+        R.font.f_sketch_c, R.font.f_fredericka_c, R.font.f_patrick_c, R.font.f_gochi_c, R.font.f_rubikmono_c, R.font.f_rubikdirt_c, R.font.f_rubikdoodle_c, R.font.f_bungee_c, R.font.f_bungeeshade_c, R.font.f_michroma_c, R.font.f_majormono_c, R.font.f_silk_c, R.font.f_sixcaps_c, R.font.f_zendots_c, R.font.f_alfaslab_c, R.font.f_comfortaa_c, R.font.f_nunito_c,
+        R.font.f_advent_c, R.font.f_josefinl_c, R.font.f_raleway_c, R.font.f_montserrat_c, R.font.f_urbanistl_c, R.font.f_jost_c, R.font.f_poiret_c, R.font.f_exo_c, R.font.f_manropel_c
     )
     private val TEXT_FONTS = intArrayOf(
         0, R.font.f_outfit_t, R.font.f_manrope_t, R.font.f_poppins_t, R.font.f_bebas_t,
@@ -31,11 +33,12 @@ object Style {
         R.font.f_unbounded_t, R.font.f_syne_t, R.font.f_bricolage_t, R.font.f_fraunces_t, R.font.f_spacemono_t, R.font.f_syne_t, R.font.f_bricolage_t,
         R.font.f_doto_t, R.font.f_shoulders_t, R.font.f_jetbrains_t, R.font.f_outfit_t, R.font.f_gloock_c,
         R.font.f_sora_t, R.font.f_lexend_t, R.font.f_jakarta_t, R.font.f_dmsans_t, R.font.f_oswald_t, R.font.f_oswald_t, R.font.f_teko_t, R.font.f_chakra_t, R.font.f_chakra_t, R.font.f_barlow_t,
-        R.font.f_patrick_c, R.font.f_patrick_c, R.font.f_patrick_c, R.font.f_patrick_c, R.font.f_rubik_t, R.font.f_rubik_t, R.font.f_rubik_t, R.font.f_bungee_c, R.font.f_bungee_c, R.font.f_michroma_c, R.font.f_spacemono_t, R.font.f_spacemono_t, R.font.f_oswald_t, R.font.f_lexend_t, R.font.f_alfaslab_c, R.font.f_comfortaa_t, R.font.f_nunito_t
+        R.font.f_patrick_c, R.font.f_patrick_c, R.font.f_patrick_c, R.font.f_patrick_c, R.font.f_rubik_t, R.font.f_rubik_t, R.font.f_rubik_t, R.font.f_bungee_c, R.font.f_bungee_c, R.font.f_michroma_c, R.font.f_spacemono_t, R.font.f_spacemono_t, R.font.f_oswald_t, R.font.f_lexend_t, R.font.f_alfaslab_c, R.font.f_comfortaa_t, R.font.f_nunito_t,
+        R.font.f_advent_t, R.font.f_josefinl_t, R.font.f_raleway_t, R.font.f_montserrat_t, R.font.f_urbanistl_t, R.font.f_jost_t, R.font.f_josefinl_t, R.font.f_exo_t, R.font.f_manropel_t
     )
     val BG_NAMES = arrayOf("Koyu", "Açık", "Şeffaf", "Renkli (palet)")
     val BGS = intArrayOf(R.drawable.bg_dark, R.drawable.bg_light, R.drawable.bg_none, R.drawable.shape_round)
-    val SHAPE_NAMES = arrayOf("Klasik", "Geometrik", "Minimal", "Balon", "Blok", "Ufuk", "Nokta", "Bauhaus", "Retro 70'ler", "Çıkartma", "Organik", "Risograf", "Gerçekçi", "Pencere", "Manzara", "Soyut", "Yazı", "Nokta matris", "Damga", "Kil", "Yapı taşı", "Origami", "Fotogerçekçi", "Modern degrade", "Vintage", "Piksel", "Nesneler (şemsiye, kardan adam)", "Altın çizgi", "Mürekkep çizgi", "Tebeşir", "Tebeşir canlı", "Kömür kalem", "Belirgin", "Rozet")
+    val SHAPE_NAMES = arrayOf("Klasik", "Geometrik", "Minimal", "Balon", "Blok", "Ufuk", "Nokta", "Bauhaus", "Retro 70'ler", "Çıkartma", "Organik", "Risograf", "Gerçekçi", "Pencere", "Manzara", "Soyut", "Yazı", "Nokta matris", "Damga", "Kil", "Yapı taşı", "Origami", "Fotogerçekçi", "Modern degrade", "Vintage", "Piksel", "Nesneler (şemsiye, kardan adam)", "Altın çizgi", "Mürekkep çizgi", "Tebeşir", "Tebeşir canlı", "Kömür kalem", "Belirgin", "Rozet", "Parlak", "İnce çizgi")
     /** Eski kayıtlarda 7 = Gerçekçi idi; artık 12. Bir kez çevrilir. */
     fun migrate(c: Context) {
         val p = WeatherRepo.prefs(c)

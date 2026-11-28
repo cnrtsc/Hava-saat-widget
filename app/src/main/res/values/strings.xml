@@ -150,4 +150,9 @@
     <string name="desc_hv_ckare">Çerçeve kare · 2x2</string>
     <string name="desc_hv_cdikey">Çerçeve dikey · 2x3</string>
     <string name="desc_hv_cgenis">Çerçeve geniş · 4x3</string>
+    <string name="desc_at_genis">Atmosfer · 4x2</string>
+    <string name="desc_at_kare">Atmosfer kare · 2x2</string>
+    <string name="desc_at_serit">Atmosfer şerit · 4x1</string>
+    <string name="desc_at_dikey">Atmosfer dikey · 2x3</string>
+    <string name="desc_at_buyuk">Atmosfer büyük · 4x4</string>
 </resources>

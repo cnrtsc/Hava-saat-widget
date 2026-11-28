@@ -16,7 +16,7 @@ import kotlin.math.min
 
 /** Her widget'a uygulanabilen ortak görünüm katmanı: ek zemin, köşe, çerçeve. */
 object Decor {
-    val BG_NAMES = arrayOf("Tasarımın kendi zemini", "Düz renk", "Degrade", "Havaya göre (detaylı)", "Gökyüzü resmi", "Kağıt dokusu", "Doku")
+    val BG_NAMES = arrayOf("Tasarımın kendi zemini", "Düz renk", "Degrade", "Havaya göre (detaylı)", "Gökyüzü resmi", "Kağıt dokusu", "Doku", "Hazır degrade", "Havaya göre (sade)")
     val TEX_NAMES = arrayOf("Kara tahta", "Yeşil tahta", "Beton", "Kraft kağıt", "Ahşap", "Beyaz mermer", "Siyah mermer", "Keten", "Karbon", "Deri",
         "Yağlı boya koyu", "Yağlı boya açık", "Yağlı boya bordo", "Duman koyu", "Duman açık", "Duman bordo")
     private val TEX = intArrayOf(R.drawable.bg_slate, R.drawable.bg_green, R.drawable.bg_concrete, R.drawable.bg_kraft, R.drawable.bg_wood,
@@ -28,6 +28,52 @@ object Decor {
     fun tex(c: Context) = Cfg.int(c, "ubgTex", 0).coerceIn(0, TEX.size - 1)
     fun tone(c: Context) = Cfg.int(c, "ubgTone", 0).coerceIn(0, TONE_NAMES.size - 1)
     fun texRes(i: Int) = TEX[i.coerceIn(0, TEX.size - 1)]
+    /** Hazır degradeler: (adı, üst-sol, alt-sağ, ışıma rengi). */
+    private class G(val name: String, val a: Int, val b: Int, val glow: Int)
+    private val GRADS = arrayOf(
+        G("Gece", 0xFF141E30.toInt(), 0xFF243B55.toInt(), 0x334A6FA5), G("Okyanus", 0xFF0F2027.toInt(), 0xFF2C5364.toInt(), 0x3346A6B8),
+        G("Gece yarısı", 0xFF0F0C29.toInt(), 0xFF302B63.toInt(), 0x33806CD8), G("Kömür", 0xFF0E0E10.toInt(), 0xFF1F1F25.toInt(), 0x22FFFFFF),
+        G("Grafit", 0xFF232526.toInt(), 0xFF414345.toInt(), 0x22FFFFFF), G("Gökyüzü", 0xFF2F80ED.toInt(), 0xFF56CCF2.toInt(), 0x44FFFFFF),
+        G("Gün batımı", 0xFFEE6E5A.toInt(), 0xFFF7B267.toInt(), 0x55FFE2A8), G("Mercan", 0xFFFF6A88.toInt(), 0xFFFF9A8B.toInt(), 0x44FFE0D0),
+        G("Lavanta", 0xFF8E7CC3.toInt(), 0xFFE5B8D9.toInt(), 0x44FFFFFF), G("Orman", 0xFF134E5E.toInt(), 0xFF5E9E6E.toInt(), 0x33C8F0B0),
+        G("Zümrüt", 0xFF0B3D2E.toInt(), 0xFF1F7A5A.toInt(), 0x3378E0B0), G("Bordo-altın", 0xFF4A0818.toInt(), 0xFF8E1430.toInt(), 0x44FDB912),
+        G("Buz", 0xFFDCE7F7.toInt(), 0xFFB9CBE6.toInt(), 0x66FFFFFF), G("Kum", 0xFFF3E7D3.toInt(), 0xFFD9C3A5.toInt(), 0x66FFFFFF),
+        G("Şampanya", 0xFFF7EFE3.toInt(), 0xFFE6D2B0.toInt(), 0x66FFFFFF), G("Şafak", 0xFFFFDDE1.toInt(), 0xFFEE9CA7.toInt(), 0x66FFFFFF))
+    val GRAD_NAMES = GRADS.map { it.name }.toTypedArray()
+    /** Açık degradeler (yazılar koyu seçilmeli). */
+    val GRAD_LIGHT = setOf(12, 13, 14, 15)
+    fun grad(c: Context) = Cfg.int(c, "ubgGrad", 0).coerceIn(0, GRADS.size - 1)
+    fun drawGrad(cv: Canvas, r: RectF, i: Int) {
+        val g = GRADS[i.coerceIn(0, GRADS.size - 1)]
+        cv.drawRect(r, Paint().apply { shader = LinearGradient(r.left, r.top, r.right, r.bottom, g.a, g.b, Shader.TileMode.CLAMP) })
+        val s = maxOf(r.width(), r.height())
+        cv.drawRect(r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(r.left + r.width() * .22f, r.top + r.height() * .1f, s * .7f, g.glow, g.glow and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        })
+    }
+    /** Havaya göre sade degrade (süssüz): her hava durumu ve gece/gündüz kendi renginde. */
+    fun atmos(cv: Canvas, r: RectF, w: Weather?, alpha: Int = 255) {
+        val idx = if (w != null) WeatherRepo.iconIndex(w.code, w.isDay) else 2
+        val (top, bot, glow) = when (idx) {
+            0 -> Triple(0xFF2D7FD3.toInt(), 0xFF7DBDF0.toInt(), 0x66FFE9A8)
+            1 -> Triple(0xFF0B1026.toInt(), 0xFF2B3A6B.toInt(), 0x33B8C8FF)
+            2 -> Triple(0xFF4C8ACB.toInt(), 0xFF9DC2E6.toInt(), 0x44FFF0C8)
+            3 -> Triple(0xFF151D38.toInt(), 0xFF3A4A72.toInt(), 0x33B8C8FF)
+            4 -> Triple(0xFF5E6E84.toInt(), 0xFF97A4B5.toInt(), 0x33FFFFFF)
+            5 -> Triple(0xFF707B88.toInt(), 0xFFAAB3BD.toInt(), 0x33FFFFFF)
+            6, 7 -> Triple(0xFF34465F.toInt(), 0xFF637B98.toInt(), 0x2299C4FF)
+            8 -> Triple(0xFF61789A.toInt(), 0xFF9EB2CC.toInt(), 0x44FFFFFF)
+            else -> Triple(0xFF26213C.toInt(), 0xFF4B4369.toInt(), 0x33C8A8FF)
+        }
+        val lay = if (alpha < 255) cv.saveLayerAlpha(r, alpha) else -1
+        cv.drawRect(r, Paint().apply { shader = LinearGradient(r.left, r.top, r.right * .4f + r.left * .6f, r.bottom, top, bot, Shader.TileMode.CLAMP) })
+        val s = maxOf(r.width(), r.height())
+        cv.drawRect(r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(r.left + r.width() * .2f, r.top + r.height() * .15f, s * .6f, glow, glow and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        })
+        if (lay >= 0) cv.restoreToCount(lay)
+    }
+
     val SWATCH_NAMES = arrayOf("Gece", "Lacivert", "Mor", "Orman", "Kahve", "Bordo", "Grafit", "Siyah")
     private val SWATCH = intArrayOf(0xFF1E222B.toInt(), 0xFF22345A.toInt(), 0xFF3A2C5C.toInt(), 0xFF1D4038.toInt(),
         0xFF4A3426.toInt(), 0xFF5A1F2E.toInt(), 0xFF3A3F48.toInt(), 0xFF000000.toInt())
@@ -133,6 +179,8 @@ object Decor {
             3 -> weather(cv, r, w)
             4 -> sky(c, cv, r, w)
             6 -> texture(c, cv, r)
+            7 -> drawGrad(cv, r, grad(c))
+            8 -> atmos(cv, r, w)
             else -> {
                 cv.drawRect(r, Paint().apply { color = base })
                 Origami.meshOn(cv, r, 31, 5, 1.2f)

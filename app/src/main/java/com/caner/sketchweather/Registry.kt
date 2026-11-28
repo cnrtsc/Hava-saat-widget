@@ -55,6 +55,11 @@ class W_Cumle : BaseWidget()
 class W_Pil : BaseWidget()
 class W_Takvim : BaseWidget()
 class W_Kilitince : BaseWidget()
+class W_AtGenis : BaseWidget()
+class W_AtKare : BaseWidget()
+class W_AtSerit : BaseWidget()
+class W_AtDikey : BaseWidget()
+class W_AtBuyuk : BaseWidget()
 class W_HvCbeyaz : BaseWidget()
 class W_HvCkart : BaseWidget()
 class W_HvCince : BaseWidget()
@@ -277,6 +282,11 @@ object Registry {
         Entry(W_HvCkare::class.java, "Çerçeve kare", R.layout.w_hv_ckare, "s", R.drawable.prev_hv_ckare),
         Entry(W_HvCdikey::class.java, "Çerçeve dikey", R.layout.w_hv_cdikey, "d", R.drawable.prev_hv_cdikey),
         Entry(W_HvCgenis::class.java, "Çerçeve geniş", R.layout.w_hv_cgenis, "t", R.drawable.prev_hv_cgenis),
+        Entry(W_AtGenis::class.java, "Atmosfer", R.layout.w_at_genis, "w", R.drawable.prev_at_genis),
+        Entry(W_AtKare::class.java, "Atmosfer kare", R.layout.w_at_kare, "s", R.drawable.prev_at_kare),
+        Entry(W_AtSerit::class.java, "Atmosfer şerit", R.layout.w_at_serit, "c", R.drawable.prev_at_serit),
+        Entry(W_AtDikey::class.java, "Atmosfer dikey", R.layout.w_at_dikey, "d", R.drawable.prev_at_dikey),
+        Entry(W_AtBuyuk::class.java, "Atmosfer büyük", R.layout.w_at_buyuk, "x", R.drawable.prev_at_buyuk),
         Entry(W_CZarf::class.java, "Zarf", R.layout.w_card_zarf, "w", R.drawable.prev_czarf),
         Entry(W_CPola::class.java, "Polaroid", R.layout.w_card_pola, "w", R.drawable.prev_cpola),
         Entry(W_CBilet::class.java, "Bilet", R.layout.w_card_bilet, "w", R.drawable.prev_cbilet),

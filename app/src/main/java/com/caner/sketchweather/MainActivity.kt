@@ -30,6 +30,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Hide.curate(this)
         build()
     }
 
@@ -197,7 +198,7 @@ class MainActivity : Activity() {
         val s = Ui.section(this, "Yeni widget ekle", "Önizlemeye dokun: ana ekrana eklensin. ★ favori · ✕ beğenmediğin tasarımı gizle (widget listesinden de kalkar).")
         val hiddenN = Hide.all(this, Hide.DESIGN).size
         val showH = Hide.showHidden(this)
-        if (hiddenN > 0) s.addView(Ui.check(this, "Gizlediklerimi de göster ($hiddenN)", showH) { Hide.setShowHidden(this, it); build() })
+        if (hiddenN > 0) s.addView(Ui.check(this, "Gizlenen ve eski tasarımları da göster ($hiddenN)", showH) { Hide.setShowHidden(this, it); build() })
         for ((size, title) in Registry.SIZE_TITLES) {
             val list = Registry.ALL.filter { it.size == size && (showH || !Hide.has(this, Hide.DESIGN, Hide.designKey(it))) }
                 .sortedByDescending { favs().contains(it.cls.name) }
