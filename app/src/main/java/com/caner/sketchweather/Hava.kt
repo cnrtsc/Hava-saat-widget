@@ -30,7 +30,7 @@ object Hava {
     const val CER_BEYAZ = 13; const val CER_INCE = 14; const val CER_HAP = 15; const val CER_KARE = 16; const val CER_DIKEY = 17; const val CER_GENIS = 18; const val CER_KART = 19
     const val G_RENKLI = 25; const val G_YAY = 26; const val G_HALKA = 27; const val G_UFUK = 28; const val G_KAPSUL = 29; const val G_SERIT = 30; const val G_KARE = 31
     const val GX_HALKA = 32; const val GX_GUNES = 33; const val GX_SAATLIK = 34; const val GX_FORMA = 35
-    const val K_SIRA = 36; const val K_SERIT = 37; const val K_KARE = 38
+    const val K_SIRA = 36; const val K_SERIT = 37; const val K_KARE = 38; const val K_UYDU = 39
     const val AT_GENIS = 20; const val AT_KARE = 21; const val AT_SERIT = 22; const val AT_DIKEY = 23; const val AT_BUYUK = 24
     private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33; private const val SH_GLOSS = 34; private const val SH_LINE = 35
     private fun isAt(f: Int) = f in AT_GENIS..AT_BUYUK
@@ -56,16 +56,17 @@ object Hava {
         val W = Wi.toFloat(); val H = Hi.toFloat()
         val (bw, bh) = when (form) {
             KARE, CER_KARE -> 170f to 170f; DIKEY -> 170f to 250f; CER_DIKEY -> 170f to 270f; SERIT, CER_INCE, CER_HAP -> 360f to 90f
-            PANO, AT_BUYUK -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; AT_KARE, G_KARE, K_KARE -> 170f to 170f; AT_SERIT, G_SERIT, K_SERIT -> 360f to 90f; AT_DIKEY -> 170f to 260f
+            PANO, AT_BUYUK -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; AT_KARE, G_KARE, K_KARE -> 170f to 170f; AT_SERIT, G_SERIT, K_SERIT -> 360f to 90f; AT_DIKEY -> 170f to 260f; K_UYDU -> 256f to 228f
             else -> 360f to 190f
         }
-        val sx = W / bw; val sy = H / bh; val u = min(sx, sy)
+        val u = min(W / bw, H / bh); val uni = form == K_UYDU
+        val sx = if (uni) u else W / bw; val sy = if (uni) u else H / bh
         val op = Style.opacity(c) / 100f
         val th = when (Cfg.int(c, "hvTheme", -1)) { 0 -> DARK; 1 -> WHITE; 2 -> BORDO; else -> when (form) { UFUK, DIKEY, KATLANIR -> BORDO; KOSE, KARE -> LIGHT; CER_BEYAZ, CER_KARE, CER_GENIS, K_SIRA, K_SERIT, K_KARE -> WHITE; else -> DARK } }
         val rad = if (form == CER_HAP || form == G_SERIT) H / 2 else min((if (isAt(form)) 26 else 22) * u, H / 2)
         val clip = Path().apply { addRoundRect(RectF(0f, 0f, W, H), rad, rad, Path.Direction.CW) }
         if (op > .02f && isAt(form)) { cv.save(); cv.clipPath(clip); Decor.atmos(cv, RectF(0f, 0f, W, H), w, (op * 255).toInt()); cv.restore() }
-        else if (op > .02f && form != AKORDIYON && form != KATLANIR) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
+        else if (op > .02f && form != AKORDIYON && form != KATLANIR && !uni) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
         Ink.setBg(if (op >= .5f && !isAt(form)) th.bg else null)
         val ink = Ink.get(c, Ink.TEXT) ?: Style.textColor(c) ?: th.ink
         val sub = Ink.get(c, Ink.SUB) ?: if (isAt(form)) Color.argb(200, 255, 255, 255) else th.sub
@@ -80,14 +81,15 @@ object Hava {
         val boldTf = if (customText || at) textTf else c.resources.getFont(R.font.f_outfitb_c)
         val x = X(c, w, cv, sx, sy, u, op, th, ink, sub, Ink.get(c, Ink.TEMP) ?: ink, clockTf, tempTf, textTf, boldTf, customText,
             op < .45f, Style.iconScale(c), GS.lineStyle(c) != 4,
-            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE, K_SIRA, K_SERIT, K_KARE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA -> SH_GLOSS; else -> SH_REAL })
+            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE, K_SIRA, K_SERIT, K_KARE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA, K_UYDU -> SH_GLOSS; else -> SH_REAL })
         cv.save(); cv.clipPath(clip)
+        if (uni) cv.translate((W - bw * u) / 2, (H - bh * u) / 2)
         when (form) {
             UFUK -> ufuk(x); KOSE -> kose(x); CERCEVE -> cerceve(x); IKILI -> ikili(x); KARE -> kare(x); DIKEY -> dikey(x)
             SERIT -> serit(x); PANO -> pano(x); AKORDIYON -> akordiyon(x); KATLANIR -> katlanir(x); HAP -> hap(x); INCE -> ince(x)
             CER_BEYAZ -> cerceve(x); CER_INCE -> cInce(x, false); CER_HAP -> cInce(x, true); CER_KARE -> cKare(x); CER_DIKEY -> cDikey(x)
             CER_GENIS -> cGenis(x); CER_KART -> cKart(x)
-            K_SIRA -> kSira(x); K_SERIT -> kSerit(x); K_KARE -> kKare(x)
+            K_SIRA -> kSira(x); K_SERIT -> kSerit(x); K_KARE -> kKare(x); K_UYDU -> kUydu(x)
             GX_HALKA -> xHalka(x); GX_GUNES -> xGunes(x); GX_SAATLIK -> xSaatlik(x); GX_FORMA -> xForma(x)
             G_RENKLI -> gRenkli(x, false); G_YAY -> gRenkli(x, true); G_HALKA -> gHalka(x); G_UFUK -> gUfuk(x); G_KAPSUL -> gKapsul(x); G_SERIT -> gSerit(x); G_KARE -> gKare(x)
             AT_GENIS -> atGenis(x); AT_KARE -> atKare(x); AT_SERIT -> atSerit(x); AT_DIKEY -> atDikey(x); AT_BUYUK -> atBuyuk(x)
@@ -1003,5 +1005,84 @@ object Hava {
         rowIT(x, 18f, 98f, 130f, 40f, 52f, 28f, 141f, 114f)
         t(x, feels(x)?.let { "His $it°" } ?: "", 150f, 125f, 10.5f, x.sub, 'r', 52f)
         t(x, rain(x)?.let { "Yağış %$it" } ?: "", 150f, 142f, 10.5f, x.sub, 'r', 52f)
+    }
+
+    /** Daireler tek gövde: yumuşak birleşimli (metaball) silüet + gölge; renk ve doluluk Kutu ayarlarından. */
+    private fun blob(x: X, bw: Float, bh: Float, cs: List<FloatArray>, k: Float) {
+        val a = tileA(x); if (a < .02f) return
+        val u = x.u; val Wp = (bw * u).toInt(); val Hp = (bh * u).toInt()
+        val col = tileCol(x); val cr = Color.red(col); val cg = Color.green(col); val cb = Color.blue(col)
+        fun sd(px: Float, py: Float): Float {
+            var d = 1e9f
+            for (c in cs) { val e = kotlin.math.sqrt((px - c[0]) * (px - c[0]) + (py - c[1]) * (py - c[1])) - c[2]
+                d = if (d > 1e8f) e else { val h = (.5f + .5f * (e - d) / k).coerceIn(0f, 1f); e + (d - e) * h - k * h * (1 - h) } }
+            return d
+        }
+        val px = IntArray(Wp * Hp); val sh = 3f
+        for (j in 0 until Hp) for (i in 0 until Wp) {
+            val dx = (i + .5f) / u; val dy = (j + .5f) / u
+            val d = sd(dx, dy)
+            val fa = (.5f - d * u).coerceIn(0f, 1f) * a
+            val ds = if (d < 10f) sd(dx, dy - sh) else 99f
+            val sa = (1f - (ds / 7f).coerceIn(0f, 1f)) * .3f * a
+            val oa = fa + sa * (1 - fa)
+            if (oa <= .003f) continue
+            val m = fa / oa
+            px[j * Wp + i] = Color.argb((oa * 255).toInt(), (cr * m).toInt(), (cg * m).toInt(), (cb * m).toInt())
+        }
+        val bm = Bitmap.createBitmap(px, Wp, Hp, Bitmap.Config.ARGB_8888)
+        x.cv.drawBitmap(bm, 0f, 0f, null); bm.recycle()
+    }
+
+    /** Uydular (3x2): kadran; halka gün ışığını gösterir, kenara kaynamış 3 gün dairesi ve altta logo madalyonu. */
+    private fun kUydu(x: X) {
+        val cx = 105f; val cy = 116f; val r = 92f
+        val dd = days(x)
+        val sats = dd.indices.map { i -> val a = Math.toRadians((-38.0 + 38.0 * i)); floatArrayOf(cx + 110f * kotlin.math.cos(a).toFloat(), cy + 110f * kotlin.math.sin(a).toFloat(), 27f, (-38f + 38f * i)) }
+        val med = floatArrayOf(cx, cy + r + 2f, 16f)
+        blob(x, 256f, 228f, listOf(floatArrayOf(cx, cy, r), med) + sats, 12f)
+        // ölçek çizgileri (alt boşluk hariç)
+        val major = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = x.sub; alpha = 150; strokeWidth = 1.2f * x.u; strokeCap = Paint.Cap.ROUND }
+        val minor = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = x.th.hair; alpha = 255; strokeWidth = .8f * x.u; strokeCap = Paint.Cap.ROUND }
+        for (i in 0 until 60) {
+            if (i in 26..34) continue
+            val an = Math.toRadians(i * 6.0 - 90); val ca = kotlin.math.cos(an).toFloat(); val sa = kotlin.math.sin(an).toFloat()
+            val r0 = r - 8f; val l = if (i % 5 == 0) 6f else 3f
+            x.cv.drawLine(x.px(cx + r0 * ca), x.py(cy + r0 * sa), x.px(cx + (r0 - l) * ca), x.py(cy + (r0 - l) * sa), if (i % 5 == 0) major else minor)
+        }
+        // halka: gün doğumu → batımı ilerlemesi (gece soluk gümüş)
+        val rr = r - 3f
+        val rect = RectF(x.px(cx) - rr * x.u, x.py(cy) - rr * x.u, x.px(cx) + rr * x.u, x.py(cy) + rr * x.u)
+        x.cv.drawArc(rect, 140f, 260f, false, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f * x.u; color = x.th.hair; strokeCap = Paint.Cap.ROUND })
+        val sr = mins(x.w?.sunrise) ?: 7 * 60; val ss = mins(x.w?.sunset) ?: 17 * 60
+        val cal = java.util.Calendar.getInstance(); val now = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        val day = now in sr..ss
+        val prog = (if (day) (now - sr) / max(1f, (ss - sr).toFloat()) else {
+            val len = 1440 - (ss - sr); val since = if (now > ss) now - ss else now + 1440 - ss; since / max(1f, len.toFloat()) }).coerceIn(0f, 1f)
+        val n = 50; val sw = 260f * prog
+        for (i in 0 until n) x.cv.drawArc(rect, 140f + sw * i / n, sw / n + .6f, false, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = 2.4f * x.u; strokeCap = Paint.Cap.BUTT
+            color = if (day) mixC(accA(x), accB(x), i / n.toFloat()) else Color.argb(190, 190, 200, 230) })
+        val ta = Math.toRadians(140.0 + sw)
+        x.cv.drawCircle(x.px(cx + rr * kotlin.math.cos(ta).toFloat()), x.py(cy + rr * kotlin.math.sin(ta).toFloat()), 3f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (day) mixC(accA(x), accB(x), prog) else Color.rgb(220, 226, 240) })
+        fun at(deg: Double, rad: Float) = Math.toRadians(deg).let { Pair(cx + rad * kotlin.math.cos(it).toFloat(), cy + rad * kotlin.math.sin(it).toFloat()) }
+        at(128.0, 68f).let { (ax, ay) -> t(x, x.w?.sunrise ?: "", ax, ay, 8.5f, x.sub, 'c', 30f) }
+        at(52.0, 68f).let { (ax, ay) -> t(x, x.w?.sunset ?: "", ax, ay, 8.5f, x.sub, 'c', 30f) }
+        // içerik
+        nowIcon(x, cx, cy - r + 14f, 74f, 84f)
+        clock(x, cx, cy + 8f, 44f, 150f, cy - 30f, 'c')
+        val lc = WeatherRepo.city(x.c).substringBefore(",").takeIf { Combo.show(x.c, "loc") } ?: ""
+        t(x, listOf(lc, date(x, "EEE d")).filter { it.isNotEmpty() }.joinToString(" · "), cx, cy + 26f, 10f, Ink.get(x.c, Ink.LOC) ?: x.sub, 'c', 140f)
+        temp(x, cx, cy + 60f, 26f, 80f, cy + 34f, 'c')
+        t(x, extras(x, true, " · ").replace("Yağış ", ""), cx, cy + 74f, 8.5f, x.sub, 'c', 100f)
+        logo(x, med[0], med[1], 10f)
+        // günler
+        sats.forEachIndexed { i, s ->
+            val d = dd[i]; val ccol = mixC(accA(x), accB(x), i / 2f)
+            arcD(x, s[0], s[1], s[2] - 3f, s[3] - 55f, 110f, ccol, 1.8f)
+            t(x, dn(d), s[0] + 3f, s[1] - 9f, 8f, x.sub, 'c', 30f)
+            icon(x, d.code, true, s[0] + 3f, s[1] + 2f, 15f, 18f)
+            t(x, "${d.max}°", s[0] + 3f, s[1] + 18f, 9f, a = 'c', maxW = 30f)
+        }
     }
 }

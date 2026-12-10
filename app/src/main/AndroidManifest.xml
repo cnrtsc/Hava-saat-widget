@@ -632,6 +632,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_kare" />
         </receiver>
+        <receiver android:name=".W_KUydu" android:exported="true" android:label="Kadran uydular">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_uydu" />
+        </receiver>
         <receiver android:name=".W_GsKare" android:exported="true" android:label="Sarı-kırmızı kare">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_kare" />

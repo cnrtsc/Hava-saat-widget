@@ -182,7 +182,7 @@ class EditActivity : Activity() {
         }
         row(s, "Zemin")
         chips(s, arrayOf("Dolu", "Yarı saydam", "Saydam"), when (read { Style.opacity(this) }) { 0 -> 2; in 1..80 -> 1; else -> 0 }) { putI("opacity", intArrayOf(100, 55, 0)[it]); putI("ubg", 0) }
-        if (cn in setOf("W_GsKapsul", "W_GsHalka", "W_KSira", "W_KSerit", "W_KKare")) {
+        if (cn in setOf("W_GsKapsul", "W_GsHalka", "W_KSira", "W_KSerit", "W_KKare", "W_KUydu")) {
             row(s, "Kutular", "Zemin saydamken de kutular dolu kalabilir.")
             chips(s, arrayOf("Zeminle aynı", "Dolu", "Yarı saydam", "Yok"), when (intOf("tileOp", -1)) { -1 -> 0; 100 -> 1; 0 -> 3; else -> 2 }) { putI("tileOp", intArrayOf(-1, 100, 55, 0)[it]) }
             chips(s, Hava.TILE_COLORS, intOf("tileCol", 0)) { putI("tileCol", it) }

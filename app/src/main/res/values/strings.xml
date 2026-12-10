@@ -169,4 +169,5 @@
     <string name="desc_k_sira">Kapsül sıra · 4x2</string>
     <string name="desc_k_serit">Kapsül şerit · 4x1</string>
     <string name="desc_k_kare">Kapsül kare · 2x2</string>
+    <string name="desc_k_uydu">Kadran: halka gün ışığını gösterir, kenarda 3 gün dairesi ve logo madalyonu</string>
 </resources>
