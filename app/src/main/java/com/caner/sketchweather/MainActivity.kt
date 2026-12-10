@@ -172,6 +172,18 @@ class MainActivity : Activity() {
                 setOnClickListener { toggleFav(e) }
             })
             addView(TextView(this@MainActivity).apply {
+                text = "🗑"; textSize = 15f; setTextColor(Ui.MUTED)
+                setPadding(Ui.dp(this@MainActivity, 6), 0, Ui.dp(this@MainActivity, 2), 0)
+                contentDescription = "Sil"
+                setOnClickListener {
+                    android.app.AlertDialog.Builder(this@MainActivity)
+                        .setTitle("${e.label} silinsin mi?")
+                        .setMessage("Bu tasarım listeden ve telefonun widget listesinden kalkar. Ana ekranda kullanıyorsan o widget çalışmaya devam eder. İstersen en alttan geri getirebilirsin.")
+                        .setPositiveButton("Sil") { _, _ -> Hide.delete(this@MainActivity, e); Toast.makeText(this@MainActivity, "${e.label} silindi", Toast.LENGTH_SHORT).show(); build() }
+                        .setNegativeButton("Vazgeç", null).show()
+                }
+            })
+            addView(TextView(this@MainActivity).apply {
                 val hid = Hide.has(this@MainActivity, Hide.DESIGN, Hide.designKey(e))
                 text = if (hid) "↺" else "✕"; textSize = 17f; setTextColor(Ui.MUTED)
                 setPadding(Ui.dp(this@MainActivity, 6), 0, Ui.dp(this@MainActivity, 2), 0)
@@ -187,7 +199,7 @@ class MainActivity : Activity() {
     }
 
     private fun addCard() {
-        val fav = Registry.ALL.filter { favs().contains(it.cls.name) }
+        val fav = Registry.ALL.filter { favs().contains(it.cls.name) && !Hide.isDeleted(this, it) }
         if (fav.isNotEmpty()) {
             val f = Ui.section(this, "★  Favorilerim", "Dokun: ana ekrana ekle · Yıldız: favoriden çıkar")
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -195,12 +207,12 @@ class MainActivity : Activity() {
             f.addView(android.widget.HorizontalScrollView(this).apply { addView(row) })
             root.addView(f)
         }
-        val s = Ui.section(this, "Yeni widget ekle", "Önizlemeye dokun: ana ekrana eklensin. ★ favori · ✕ beğenmediğin tasarımı gizle (widget listesinden de kalkar).")
+        val s = Ui.section(this, "Yeni widget ekle", "Önizlemeye dokun: ana ekrana eklensin. ★ favori · 🗑 sil · ✕ gizle.")
         val hiddenN = Hide.all(this, Hide.DESIGN).size
         val showH = Hide.showHidden(this)
         if (hiddenN > 0) s.addView(Ui.check(this, "Gizlenen ve eski tasarımları da göster ($hiddenN)", showH) { Hide.setShowHidden(this, it); build() })
         for ((size, title) in Registry.SIZE_TITLES) {
-            val list = Registry.ALL.filter { it.size == size && !Hide.isDup(it) && (showH || !Hide.has(this, Hide.DESIGN, Hide.designKey(it))) }
+            val list = Registry.ALL.filter { it.size == size && !Hide.isDup(it) && !Hide.isDeleted(this, it) && (showH || !Hide.has(this, Hide.DESIGN, Hide.designKey(it))) }
                 .sortedByDescending { favs().contains(it.cls.name) }
             if (list.isEmpty()) continue
             s.addView(Ui.label(this, title))
@@ -208,6 +220,12 @@ class MainActivity : Activity() {
             list.forEach { row.addView(cell(it, if (size == "s" || size == "d" || size == "k") 110 else 210)) }
             s.addView(android.widget.HorizontalScrollView(this).apply { addView(row) })
         }
+        val delN = Hide.deleted(this).size
+        if (delN > 0) s.addView(TextView(this).apply {
+            text = "↺  Silinen tasarımları geri getir ($delN)"; textSize = 14f; setTextColor(Ui.ACCENT)
+            setPadding(0, Ui.dp(this@MainActivity, 14), 0, 0)
+            setOnClickListener { Hide.restoreDeleted(this@MainActivity); build() }
+        })
         root.addView(s)
     }
 

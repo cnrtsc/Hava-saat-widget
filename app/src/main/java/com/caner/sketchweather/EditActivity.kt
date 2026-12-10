@@ -120,7 +120,7 @@ class EditActivity : Activity() {
     private var tab = 0
     private var builtTab = -1
     private var scroll: ScrollView? = null
-    private val TABS = arrayOf("Tasarım", "İçerik", "Yazı", "Renk", "İkon", "Zemin")
+    private val TABS = arrayOf("Hızlı", "Tasarım", "İçerik", "Yazı", "Renk", "İkon", "Zemin")
 
     private fun build() {
         val prevY = if (builtTab == tab) scroll?.scrollY ?: 0 else 0
@@ -142,11 +142,12 @@ class EditActivity : Activity() {
         scroll = sv
         val cat = category(layout())
         when (tab) {
-            0 -> { designSection(cur); actions() }
-            1 -> { contentSection(cat); locationSection() }
-            2 -> { textSection(cat); sizeSection(cat) }
-            3 -> colorSection(cat)
-            4 -> iconSection()
+            0 -> quickSection(cur)
+            1 -> { designSection(cur); actions() }
+            2 -> { contentSection(cat); locationSection() }
+            3 -> { textSection(cat); sizeSection(cat) }
+            4 -> colorSection(cat)
+            5 -> iconSection()
             else -> { backgroundSection(cat); edgesSection() }
         }
         if (root.childCount == 0) root.addView(TextView(this).apply { text = "Bu tasarımda bu sekmede ayar yok."; setTextColor(Ui.MUTED); setPadding(0, dp(16), 0, 0) })
@@ -168,6 +169,41 @@ class EditActivity : Activity() {
         else s.addView(TextView(this).apply { text = "İpucu: beğenmediğin bir seçeneğe uzun bas, gizlensin."; textSize = 12f; setTextColor(Ui.MUTED); setPadding(0, dp(6), 0, 0) })
     }
 
+
+    /* ---------- 0. Hızlı: en çok kullanılan ayarlar tek sayfada ---------- */
+    private fun quickSection(cur: Entry?) {
+        val cn = cur?.cls?.simpleName ?: ""
+        val s = section("Hızlı ayarlar", "En çok kullanılanlar burada. Daha fazlası diğer sekmelerde.")
+        // tema
+        when {
+            cn.startsWith("W_Ref") -> { row(s, "Tema"); chips(s, arrayOf("Koyu", "Açık", "Bordo"), read { Cfg.int(this, "refTheme", -1) }) { putI("refTheme", it) } }
+            cn.startsWith("W_Tahta") -> { row(s, "Tahta"); chips(s, arrayOf("Kara tahta", "Yeşil tahta", "Kraft kağıt"), read { Cfg.int(this, "chalkTheme", -1) }) { putI("chalkTheme", it) } }
+            cn.startsWith("W_Hv") || cn.startsWith("W_Gs") || cn.startsWith("W_Gx") || cn.startsWith("W_K") -> { row(s, "Tema"); chips(s, arrayOf("Koyu", "Beyaz", "Bordo"), read { Cfg.int(this, "hvTheme", -1) }) { putI("hvTheme", it) } }
+        }
+        row(s, "Zemin")
+        chips(s, arrayOf("Dolu", "Yarı saydam", "Saydam"), when (read { Style.opacity(this) }) { 0 -> 2; in 1..80 -> 1; else -> 0 }) { putI("opacity", intArrayOf(100, 55, 0)[it]); putI("ubg", 0) }
+        if (cn in setOf("W_GsKapsul", "W_GsHalka", "W_KSira", "W_KSerit", "W_KKare")) {
+            row(s, "Kutular", "Zemin saydamken de kutular dolu kalabilir.")
+            chips(s, arrayOf("Zeminle aynı", "Dolu", "Yarı saydam", "Yok"), when (intOf("tileOp", -1)) { -1 -> 0; 100 -> 1; 0 -> 3; else -> 2 }) { putI("tileOp", intArrayOf(-1, 100, 55, 0)[it]) }
+            chips(s, Hava.TILE_COLORS, intOf("tileCol", 0)) { putI("tileCol", it) }
+        }
+        row(s, "Rakam ve yazı tipi")
+        val fonts = listOf("Outfit", "Advent ince", "Montserrat ince", "Josefin ince", "Space Grotesk", "Red Hat", "Sofia dar", "Playfair", "DM Serif", "Instrument Serif", "Bebas", "Anton")
+            .map { n -> Style.FONT_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }.distinct()
+        val curF = read { Style.font(this) }
+        chips(s, fonts.map { Style.FONT_NAMES[it] }.toTypedArray(), fonts.indexOf(curF)) { putI("font", fonts[it]) }
+        row(s, "İkon seti")
+        val sets = listOf("Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
+            .map { n -> Style.SHAPE_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }
+        chips(s, sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }.toTypedArray(), sets.indexOf(intOf("iconShape", -1))) { putI("iconShape", sets[it]); putI("iconStyle", 0) }
+        row(s, "Boyutlar")
+        s.addView(Ui.slider(this, { "Saat: %${60 + it * 90 / 100}" }, (intOf("sClock", 100) - 60) * 100 / 90) { putI("sClock", 60 + it * 90 / 100) })
+        s.addView(Ui.slider(this, { "Derece: %${50 + it * 150 / 100}" }, (intOf("sTemp", 100) - 50) * 100 / 150) { putI("sTemp", 50 + it * 150 / 100) })
+        s.addView(Ui.slider(this, { "İkon: %${60 + it * 190 / 100}" }, (intOf("sIcon", 100) - 60) * 100 / 190) { putI("sIcon", 60 + it * 190 / 100) })
+        s.addView(Ui.slider(this, { "Konum ve yazılar: %${60 + it * 90 / 100}" }, (intOf("sText", 100) - 60) * 100 / 90) { putI("sText", 60 + it * 90 / 100) })
+        actions()
+    }
+
     /* ---------- 1. Tasarım ---------- */
     private fun designSection(cur: Entry?) {
         val s = section("Tasarım", "Widget'ın genel düzeni. Aynı boydaki başka bir tasarıma geçebilirsin; ayarların korunur.")
@@ -176,7 +212,7 @@ class EditActivity : Activity() {
         Registry.ALL.forEachIndexed { idx, e ->
             if (e.size != size) return@forEachIndexed
             val dk = Hide.designKey(e)
-            if (e != cur && (!visible(Hide.DESIGN, dk) || Hide.isDup(e))) return@forEachIndexed
+            if (e != cur && (!visible(Hide.DESIGN, dk) || Hide.isDup(e) || Hide.isDeleted(this, e))) return@forEachIndexed
             r.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(dp(5), dp(5), dp(5), dp(5))
                 if (Hide.has(this@EditActivity, Hide.DESIGN, dk)) alpha = .4f
@@ -254,7 +290,7 @@ class EditActivity : Activity() {
                 if (cn.startsWith("W_Ref")) {
                     row(s, "Zemin teması")
                     chips(s, arrayOf("Koyu", "Açık", "Bordo"), read { Cfg.int(this, "refTheme", -1) }.let { if (it in 0..2) it else when (cn.last()) { 'l' -> 1; 'b' -> 2; else -> 0 } }) { putI("refTheme", it) }
-                } else if (cn.startsWith("W_Hv") || cn.startsWith("W_Gs") || cn.startsWith("W_Gx")) {
+                } else if (cn.startsWith("W_Hv") || cn.startsWith("W_Gs") || cn.startsWith("W_Gx") || cn.startsWith("W_K")) {
                     row(s, "Zemin teması", "Başka renkler ve dokular için Zemin sekmesi.")
                     chips(s, arrayOf("Koyu", "Beyaz", "Bordo"), read { Cfg.int(this, "hvTheme", -1) }) { putI("hvTheme", it) }
                 }
@@ -675,7 +711,7 @@ class EditActivity : Activity() {
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {

@@ -30,6 +30,7 @@ object Hava {
     const val CER_BEYAZ = 13; const val CER_INCE = 14; const val CER_HAP = 15; const val CER_KARE = 16; const val CER_DIKEY = 17; const val CER_GENIS = 18; const val CER_KART = 19
     const val G_RENKLI = 25; const val G_YAY = 26; const val G_HALKA = 27; const val G_UFUK = 28; const val G_KAPSUL = 29; const val G_SERIT = 30; const val G_KARE = 31
     const val GX_HALKA = 32; const val GX_GUNES = 33; const val GX_SAATLIK = 34; const val GX_FORMA = 35
+    const val K_SIRA = 36; const val K_SERIT = 37; const val K_KARE = 38
     const val AT_GENIS = 20; const val AT_KARE = 21; const val AT_SERIT = 22; const val AT_DIKEY = 23; const val AT_BUYUK = 24
     private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33; private const val SH_GLOSS = 34; private const val SH_LINE = 35
     private fun isAt(f: Int) = f in AT_GENIS..AT_BUYUK
@@ -55,12 +56,12 @@ object Hava {
         val W = Wi.toFloat(); val H = Hi.toFloat()
         val (bw, bh) = when (form) {
             KARE, CER_KARE -> 170f to 170f; DIKEY -> 170f to 250f; CER_DIKEY -> 170f to 270f; SERIT, CER_INCE, CER_HAP -> 360f to 90f
-            PANO, AT_BUYUK -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; AT_KARE, G_KARE -> 170f to 170f; AT_SERIT, G_SERIT -> 360f to 90f; AT_DIKEY -> 170f to 260f
+            PANO, AT_BUYUK -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; AT_KARE, G_KARE, K_KARE -> 170f to 170f; AT_SERIT, G_SERIT, K_SERIT -> 360f to 90f; AT_DIKEY -> 170f to 260f
             else -> 360f to 190f
         }
         val sx = W / bw; val sy = H / bh; val u = min(sx, sy)
         val op = Style.opacity(c) / 100f
-        val th = when (Cfg.int(c, "hvTheme", -1)) { 0 -> DARK; 1 -> WHITE; 2 -> BORDO; else -> when (form) { UFUK, DIKEY, KATLANIR -> BORDO; KOSE, KARE -> LIGHT; CER_BEYAZ, CER_KARE, CER_GENIS -> WHITE; else -> DARK } }
+        val th = when (Cfg.int(c, "hvTheme", -1)) { 0 -> DARK; 1 -> WHITE; 2 -> BORDO; else -> when (form) { UFUK, DIKEY, KATLANIR -> BORDO; KOSE, KARE -> LIGHT; CER_BEYAZ, CER_KARE, CER_GENIS, K_SIRA, K_SERIT, K_KARE -> WHITE; else -> DARK } }
         val rad = if (form == CER_HAP || form == G_SERIT) H / 2 else min((if (isAt(form)) 26 else 22) * u, H / 2)
         val clip = Path().apply { addRoundRect(RectF(0f, 0f, W, H), rad, rad, Path.Direction.CW) }
         if (op > .02f && isAt(form)) { cv.save(); cv.clipPath(clip); Decor.atmos(cv, RectF(0f, 0f, W, H), w, (op * 255).toInt()); cv.restore() }
@@ -79,13 +80,14 @@ object Hava {
         val boldTf = if (customText || at) textTf else c.resources.getFont(R.font.f_outfitb_c)
         val x = X(c, w, cv, sx, sy, u, op, th, ink, sub, Ink.get(c, Ink.TEMP) ?: ink, clockTf, tempTf, textTf, boldTf, customText,
             op < .45f, Style.iconScale(c), GS.lineStyle(c) != 4,
-            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA -> SH_GLOSS; else -> SH_REAL })
+            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE, K_SIRA, K_SERIT, K_KARE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA -> SH_GLOSS; else -> SH_REAL })
         cv.save(); cv.clipPath(clip)
         when (form) {
             UFUK -> ufuk(x); KOSE -> kose(x); CERCEVE -> cerceve(x); IKILI -> ikili(x); KARE -> kare(x); DIKEY -> dikey(x)
             SERIT -> serit(x); PANO -> pano(x); AKORDIYON -> akordiyon(x); KATLANIR -> katlanir(x); HAP -> hap(x); INCE -> ince(x)
             CER_BEYAZ -> cerceve(x); CER_INCE -> cInce(x, false); CER_HAP -> cInce(x, true); CER_KARE -> cKare(x); CER_DIKEY -> cDikey(x)
             CER_GENIS -> cGenis(x); CER_KART -> cKart(x)
+            K_SIRA -> kSira(x); K_SERIT -> kSerit(x); K_KARE -> kKare(x)
             GX_HALKA -> xHalka(x); GX_GUNES -> xGunes(x); GX_SAATLIK -> xSaatlik(x); GX_FORMA -> xForma(x)
             G_RENKLI -> gRenkli(x, false); G_YAY -> gRenkli(x, true); G_HALKA -> gHalka(x); G_UFUK -> gUfuk(x); G_KAPSUL -> gKapsul(x); G_SERIT -> gSerit(x); G_KARE -> gKare(x)
             AT_GENIS -> atGenis(x); AT_KARE -> atKare(x); AT_SERIT -> atSerit(x); AT_DIKEY -> atDikey(x); AT_BUYUK -> atBuyuk(x)
@@ -191,9 +193,15 @@ object Hava {
     }
     private fun hair(x: X, x0: Float, y0: Float, x1: Float, y1: Float) =
         x.cv.drawRect(x.px(x0), x.py(y0), max(x.px(x1), x.px(x0) + max(1f, .6f * x.u)), max(x.py(y1), x.py(y0) + max(1f, .6f * x.u)), Paint().apply { color = x.th.hair; alpha = (255 * max(x.op, .35f)).toInt() })
-    private fun card(x: X, x0: Float, y0: Float, x1: Float, y1: Float, r: Float, col: Int = x.th.card) {
-        if (x.op < .02f) return
-        x.cv.drawRoundRect(RectF(x.px(x0), x.py(y0), x.px(x1), x.py(y1)), r * x.u, r * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col; alpha = (255 * x.op).toInt() })
+    /** Kutu (karo) rengi ve doluluğu: ana zeminden bağımsız ayarlanır; zemin saydamken kutular dolu kalabilir. */
+    val TILE_COLORS = arrayOf("Tasarımın", "Açık gri", "Beyaz", "Koyu", "Bordo", "Sarı", "Siyah")
+    private fun tileCol(x: X) = when (Cfg.int(x.c, "tileCol", 0)) {
+        1 -> Color.rgb(238, 238, 242); 2 -> Color.WHITE; 3 -> Color.rgb(34, 34, 38); 4 -> Color.rgb(110, 8, 30); 5 -> Color.rgb(255, 230, 150); 6 -> Color.BLACK
+        else -> x.th.card }
+    private fun tileA(x: X) = Cfg.int(x.c, "tileOp", -1).let { if (it < 0) x.op else it / 100f }
+    private fun card(x: X, x0: Float, y0: Float, x1: Float, y1: Float, r: Float, col: Int? = null) {
+        val a = tileA(x); if (a < .02f) return
+        x.cv.drawRoundRect(RectF(x.px(x0), x.py(y0), x.px(x1), x.py(y1)), r * x.u, r * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col ?: tileCol(x); alpha = (255 * a).toInt() })
     }
     private fun loc(x: X) = if (Combo.show(x.c, "loc")) WeatherRepo.city(x.c) else ""
     private fun date(x: X, f: String) = if (Combo.show(x.c, "date")) SimpleDateFormat(f, tr).format(Date()) else ""
@@ -700,9 +708,9 @@ object Hava {
         x.cv.drawArc(RectF(x.px(cx) - r * x.u, x.py(cy) - r * x.u, x.px(cx) + r * x.u, x.py(cy) + r * x.u), a0, sweep, false,
             Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col; strokeWidth = w * x.u; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND })
     }
-    private fun disc(x: X, cx: Float, cy: Float, r: Float, col: Int = x.th.card) {
-        if (x.op < .02f) return
-        x.cv.drawCircle(x.px(cx), x.py(cy), r * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col; alpha = (255 * x.op).toInt() })
+    private fun disc(x: X, cx: Float, cy: Float, r: Float, col: Int? = null) {
+        val a = tileA(x); if (a < .02f) return
+        x.cv.drawCircle(x.px(cx), x.py(cy), r * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col ?: tileCol(x); alpha = (255 * a).toInt() })
     }
     private fun lineLen(x: X) = min(12f * GS.logoSize(x.c) / 100f, 15f)
     private fun gDays(x: X, x0: Float, x1: Float, y0: Float, step: Float, isz: Float) = days(x).forEachIndexed { i, d ->
@@ -935,5 +943,65 @@ object Hava {
         t(x, date(x, "EEEE, d MMMM"), 20f, 124f, 12f, x.sub, maxW = 168f)
         t(x, extras(x, false, "  ·  "), 20f, 150f, 11.5f, x.sub, maxW = 168f)
         stack(x, 222f, 26f, 168f, 76f, 84f, 38f, 72f, emptyList())
+    }
+    /* ================= Kapsül ailesi: kutular zeminden bağımsız ================= */
+    /** Kapsül sıra (4x2): üstte büyük saat, sağında logo-konum-tarih; altta dört hap: şimdi + 3 gün. */
+    private fun kSira(x: X) {
+        clock(x, 18f, 90f, 64f, 186f, 28f)
+        logo(x, 336f, 28f, 11f)
+        t(x, loc(x), 344f, 60f, 14f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'r', 138f, bold = true)
+        t(x, date(x, "EEEE, d MMMM"), 344f, 78f, 12f, x.sub, 'r', 138f)
+        rl(x, 296f, 88f, 318f, 88f, YEL, 2.4f); rl(x, 322f, 88f, 344f, 88f, RED, 2.4f)
+        val w4 = 77f
+        val ds = days(x)
+        val n = 1 + ds.size
+        val gap = 8f; val wd = (360f - 28f - gap * (n - 1)) / n
+        for (i in 0 until n) {
+            val x0 = 14f + i * (wd + gap); val cx = x0 + wd / 2
+            card(x, x0, 104f, x0 + wd, 178f, 22f)
+            if (i == 0) {
+                t(x, "Şimdi", cx, 121f, 11f, x.sub, 'c', wd - 10f)
+                x.w?.let { iconAt(x, it.code, it.isDay, cx - wd * .2f, 145f, min(28f * x.isc, 34f)) }
+                temp(x, cx + 4f, 155f, 26f, wd / 2 - 6f, 134f)
+                t(x, feels(x)?.let { "His $it°" } ?: (rain(x)?.let { "%$it" } ?: ""), cx, 172f, 10.5f, x.sub, 'c', wd - 10f)
+            } else {
+                val d = ds[i - 1]
+                t(x, dn(d), cx, 121f, 11.5f, a = 'c', maxW = wd - 10f, bold = true)
+                icon(x, d.code, true, cx, 144f, 28f, 34f)
+                t(x, "${d.max}° / ${d.min}°", cx, 172f, 11f, x.sub, 'c', wd - 10f)
+            }
+        }
+    }
+
+    /** Kapsül şerit (4x1): solda hava kutusu, ortada konum-saat-tarih, sağda 3 günlük kutu. */
+    private fun kSerit(x: X) {
+        card(x, 10f, 12f, 112f, 78f, 22f)
+        val tx = rowIT(x, 16f, 108f, 45f, 42f, 56f, 28f, 56f, 32f)
+        t(x, feels(x)?.let { "His $it°" } ?: "", tx, 70f, 9.5f, x.sub, maxW = 108f - tx)
+        t(x, loc(x), 180f, 24f, 11f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 120f, bold = true)
+        clock(x, 180f, 60f, 38f, 120f, 28f, 'c')
+        t(x, date(x, "EEE, d MMM"), 180f, 78f, 10f, x.sub, 'c', 120f)
+        val ds = days(x)
+        if (ds.isNotEmpty()) {
+            card(x, 248f, 12f, 350f, 78f, 22f)
+            ds.forEachIndexed { i, d ->
+                val cx = 266f + i * 33f
+                t(x, dn(d), cx, 30f, 9.5f, x.sub, 'c', 30f)
+                icon(x, d.code, true, cx, 46f, 18f, 22f)
+                t(x, "${d.max}°", cx, 69f, 11f, a = 'c', maxW = 30f)
+            }
+        }
+    }
+
+    /** Kapsül kare (2x2): üstte konum-saat-tarih, altta hava kutusu. */
+    private fun kKare(x: X) {
+        logo(x, 150f, 20f, 9f)
+        t(x, loc(x), 80f, 28f, 12f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 108f, bold = true)
+        clock(x, 85f, 72f, 44f, 146f, 34f, 'c')
+        t(x, date(x, "EEEE, d MMMM"), 85f, 90f, 10.5f, x.sub, 'c', 146f)
+        card(x, 10f, 100f, 160f, 160f, 22f)
+        rowIT(x, 18f, 98f, 130f, 40f, 52f, 28f, 141f, 114f)
+        t(x, feels(x)?.let { "His $it°" } ?: "", 150f, 125f, 10.5f, x.sub, 'r', 52f)
+        t(x, rain(x)?.let { "Yağış %$it" } ?: "", 150f, 142f, 10.5f, x.sub, 'r', 52f)
     }
 }

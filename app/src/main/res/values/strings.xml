@@ -166,4 +166,7 @@
     <string name="desc_gx_gunes">Gün yayı · 4x2</string>
     <string name="desc_gx_saatlik">Saatlik · 4x2</string>
     <string name="desc_gx_forma">Forma · 4x2</string>
+    <string name="desc_k_sira">Kapsül sıra · 4x2</string>
+    <string name="desc_k_serit">Kapsül şerit · 4x1</string>
+    <string name="desc_k_kare">Kapsül kare · 2x2</string>
 </resources>

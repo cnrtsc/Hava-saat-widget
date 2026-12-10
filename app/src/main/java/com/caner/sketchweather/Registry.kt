@@ -62,6 +62,9 @@ class W_GsUfuk : BaseWidget()
 class W_GsKapsul : BaseWidget()
 class W_GsSerit : BaseWidget()
 class W_GsKare : BaseWidget()
+class W_KKare : BaseWidget()
+class W_KSerit : BaseWidget()
+class W_KSira : BaseWidget()
 class W_GxForma : BaseWidget()
 class W_GxSaatlik : BaseWidget()
 class W_GxGunes : BaseWidget()
@@ -308,6 +311,9 @@ object Registry {
         Entry(W_GxGunes::class.java, "Gün yayı", R.layout.w_gx_gunes, "w", R.drawable.prev_gx_gunes),
         Entry(W_GxSaatlik::class.java, "Saatlik", R.layout.w_gx_saatlik, "w", R.drawable.prev_gx_saatlik),
         Entry(W_GxForma::class.java, "Forma", R.layout.w_gx_forma, "w", R.drawable.prev_gx_forma),
+        Entry(W_KSira::class.java, "Kapsül sıra", R.layout.w_k_sira, "w", R.drawable.prev_k_sira),
+        Entry(W_KSerit::class.java, "Kapsül şerit", R.layout.w_k_serit, "c", R.drawable.prev_k_serit),
+        Entry(W_KKare::class.java, "Kapsül kare", R.layout.w_k_kare, "s", R.drawable.prev_k_kare),
         Entry(W_GsKare::class.java, "Sarı-kırmızı kare", R.layout.w_gs_kare, "s", R.drawable.prev_gs_kare),
         Entry(W_CZarf::class.java, "Zarf", R.layout.w_card_zarf, "w", R.drawable.prev_czarf),
         Entry(W_CPola::class.java, "Polaroid", R.layout.w_card_pola, "w", R.drawable.prev_cpola),
