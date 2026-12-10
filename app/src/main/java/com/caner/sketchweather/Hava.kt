@@ -29,6 +29,7 @@ object Hava {
     const val AKORDIYON = 9; const val KATLANIR = 10; const val HAP = 11; const val INCE = 12
     const val CER_BEYAZ = 13; const val CER_INCE = 14; const val CER_HAP = 15; const val CER_KARE = 16; const val CER_DIKEY = 17; const val CER_GENIS = 18; const val CER_KART = 19
     const val G_RENKLI = 25; const val G_YAY = 26; const val G_HALKA = 27; const val G_UFUK = 28; const val G_KAPSUL = 29; const val G_SERIT = 30; const val G_KARE = 31
+    const val GX_HALKA = 32; const val GX_GUNES = 33; const val GX_SAATLIK = 34; const val GX_FORMA = 35
     const val AT_GENIS = 20; const val AT_KARE = 21; const val AT_SERIT = 22; const val AT_DIKEY = 23; const val AT_BUYUK = 24
     private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33; private const val SH_GLOSS = 34; private const val SH_LINE = 35
     private fun isAt(f: Int) = f in AT_GENIS..AT_BUYUK
@@ -78,13 +79,14 @@ object Hava {
         val boldTf = if (customText || at) textTf else c.resources.getFont(R.font.f_outfitb_c)
         val x = X(c, w, cv, sx, sy, u, op, th, ink, sub, Ink.get(c, Ink.TEMP) ?: ink, clockTf, tempTf, textTf, boldTf, customText,
             op < .45f, Style.iconScale(c), GS.lineStyle(c) != 4,
-            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE -> SH_GLOSS; else -> SH_REAL })
+            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA -> SH_GLOSS; else -> SH_REAL })
         cv.save(); cv.clipPath(clip)
         when (form) {
             UFUK -> ufuk(x); KOSE -> kose(x); CERCEVE -> cerceve(x); IKILI -> ikili(x); KARE -> kare(x); DIKEY -> dikey(x)
             SERIT -> serit(x); PANO -> pano(x); AKORDIYON -> akordiyon(x); KATLANIR -> katlanir(x); HAP -> hap(x); INCE -> ince(x)
             CER_BEYAZ -> cerceve(x); CER_INCE -> cInce(x, false); CER_HAP -> cInce(x, true); CER_KARE -> cKare(x); CER_DIKEY -> cDikey(x)
             CER_GENIS -> cGenis(x); CER_KART -> cKart(x)
+            GX_HALKA -> xHalka(x); GX_GUNES -> xGunes(x); GX_SAATLIK -> xSaatlik(x); GX_FORMA -> xForma(x)
             G_RENKLI -> gRenkli(x, false); G_YAY -> gRenkli(x, true); G_HALKA -> gHalka(x); G_UFUK -> gUfuk(x); G_KAPSUL -> gKapsul(x); G_SERIT -> gSerit(x); G_KARE -> gKare(x)
             AT_GENIS -> atGenis(x); AT_KARE -> atKare(x); AT_SERIT -> atSerit(x); AT_DIKEY -> atDikey(x); AT_BUYUK -> atBuyuk(x)
             else -> kolon(x)
@@ -814,5 +816,124 @@ object Hava {
         rowIT(x, 18f, 100f, 144f, 40f, 48f, 28f, 154f, 128f)
         t(x, feels(x)?.let { "His $it°" } ?: "", 154f, 140f, 10.5f, x.sub, 'r', 54f)
         t(x, rain(x)?.let { "Yağış %$it" } ?: "", 154f, 156f, 10.5f, x.sub, 'r', 54f)
+    }
+    /* ================= Yeni fikirler: halka saat, gün yayı, saatlik eğri, forma ================= */
+    private fun mixC(a: Int, b: Int, t: Float): Int {
+        val k = t.coerceIn(0f, 1f)
+        return Color.rgb((Color.red(a) + (Color.red(b) - Color.red(a)) * k).toInt(), (Color.green(a) + (Color.green(b) - Color.green(a)) * k).toInt(), (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * k).toInt())
+    }
+    private fun accA(x: X) = if (x.lines) YEL else x.ink
+    private fun accB(x: X) = if (x.lines) RED else x.sub
+    private fun mins(hm: String?): Int? = hm?.takeIf { it.length >= 5 }?.let { it.substring(0, 2).toIntOrNull()?.times(60)?.plus(it.substring(3, 5).toIntOrNull() ?: 0) }
+
+    /** Halka saat: dakika ilerledikçe dolan sarı→kırmızı halka; içinde konum-saat-tarih, tepesinde logo; sağda hava ve 3 gün. */
+    private fun xHalka(x: X) {
+        val cx = 92f; val cy = 95f; val r = 72f
+        val rect = RectF(x.px(cx) - r * x.u, x.py(cy) - r * x.u, x.px(cx) + r * x.u, x.py(cy) + r * x.u)
+        val sw = 6f * x.u
+        x.cv.drawOval(rect, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw; color = x.th.hair; alpha = (255 * max(x.op, .5f)).toInt() })
+        val m = java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE)
+        val sweep = max(2f, m / 60f * 360f)
+        val n = 60
+        for (i in 0 until n) {
+            val a0 = -90f + sweep * i / n
+            x.cv.drawArc(rect, a0, sweep / n + .8f, false, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE; strokeWidth = sw; color = mixC(accA(x), accB(x), i / n.toFloat()) })
+        }
+        logo(x, cx, cy - r, 11f)
+        t(x, WeatherRepo.city(x.c).substringBefore(",").takeIf { Combo.show(x.c, "loc") } ?: "", cx, 76f, 11.5f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 100f, bold = true)
+        clock(x, cx, 112f, 40f, 104f, 82f, 'c')
+        t(x, date(x, "EEE, d MMM"), cx, 130f, 10.5f, x.sub, 'c', 100f)
+        val d = min(74f * x.isc, 96f)
+        x.w?.let { iconAt(x, it.code, it.isDay, 196f + d / 2, 62f, d) }
+        val tx = 196f + d + 4f
+        temp(x, 344f, 84f, 46f, 344f - tx, 46f, 'r')
+        t(x, extras(x, true, "  ·  "), 344f, 112f, 11.5f, x.sub, 'r', 150f)
+        days(x).forEachIndexed { i, dd ->
+            val xx = 214f + i * 56f
+            t(x, dn(dd), xx, 144f, 11f, x.sub, 'c', 50f)
+            icon(x, dd.code, true, xx, 160f, 20f, 24f)
+            t(x, "${dd.max}°", xx, 181f, 12f, a = 'c', maxW = 50f)
+        }
+    }
+
+    /** Gün yayı: güneş, gün doğumu ile batımı arasındaki yayda ilerler (gece ay); üstte konum, saat ve hava. */
+    private fun xGunes(x: X) {
+        t(x, loc(x), 20f, 34f, 14f, Ink.get(x.c, Ink.LOC) ?: x.ink, maxW = 196f, bold = true)
+        t(x, date(x, "EEEE, d MMMM"), 340f, 34f, 12f, x.sub, 'r', 120f)
+        clock(x, 18f, 96f, 56f, 170f, 46f)
+        val d = min(60f * x.isc, 72f)
+        x.w?.let { iconAt(x, it.code, it.isDay, 224f + d / 2 - 0f, 70f, d) }
+        temp(x, 344f, 86f, 40f, 344f - (224f + d + 4f), 48f, 'r')
+        t(x, extras(x, true, " · ").replace("Yağış ", ""), 344f, 106f, 11f, x.sub, 'r', 110f)
+        val x0 = 30f; val x1 = 330f; val base = 172f; val peak = 124f
+        fun pt(uu: Float) = Pair(x.px(x0 + (x1 - x0) * uu), x.py(base - (base - peak) * kotlin.math.sin(Math.PI * uu).toFloat()))
+        hair(x, x0 - 10f, base, x1 + 10f, base)
+        val sr = mins(x.w?.sunrise) ?: 7 * 60; val ss = mins(x.w?.sunset) ?: 17 * 60
+        val cal = java.util.Calendar.getInstance(); val now = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        val day = now in sr..ss
+        val prog = if (day) (now - sr) / max(1f, (ss - sr).toFloat()) else {
+            val len = 1440 - (ss - sr); val since = if (now > ss) now - ss else now + 1440 - ss; since / max(1f, len.toFloat()) }
+        val n = 80
+        val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = x.sub; alpha = 120; strokeWidth = 1.4f * x.u; strokeCap = Paint.Cap.ROUND }
+        for (i in 0 until n step 2) { val (ax, ay) = pt(i / n.toFloat()); val (bx, by) = pt((i + 1) / n.toFloat()); x.cv.drawLine(ax, ay, bx, by, dash) }
+        val k = (prog * n).toInt().coerceIn(0, n)
+        for (i in 0 until k) {
+            val (ax, ay) = pt(i / n.toFloat()); val (bx, by) = pt((i + 1) / n.toFloat())
+            x.cv.drawLine(ax, ay, bx, by, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                strokeWidth = 2.4f * x.u; strokeCap = Paint.Cap.ROUND
+                color = if (day) mixC(accA(x), accB(x), i / n.toFloat()) else Color.argb(200, 190, 200, 230) })
+        }
+        val (sx, sy) = pt(prog.coerceIn(0f, 1f))
+        iconAt(x, if (day) 0 else 0, day, sx / x.sx, sy / x.sy, 26f)
+        t(x, x.w?.sunrise ?: "", x0, 186f, 10f, x.sub, 'c', 40f)
+        t(x, x.w?.sunset ?: "", x1, 186f, 10f, x.sub, 'c', 40f)
+        logo(x, 180f, 160f, 10f)
+    }
+
+    /** Saatlik: solda ikon-derece, sağda saat; altta önümüzdeki 12 saatin sarı→kırmızı sıcaklık eğrisi. */
+    private fun xSaatlik(x: X) {
+        val d = min(66f * x.isc, 84f)
+        x.w?.let { iconAt(x, it.code, it.isDay, 20f + d / 2, 52f, d) }
+        val tx = 20f + d + 4f
+        temp(x, tx, 76f, 42f, 168f - tx - (if (hasLogo(x)) 26f else 0f), 34f)
+        if (hasLogo(x)) logo(x, 178f, 44f, 12f)
+        clock(x, 344f, 64f, 50f, 150f, 20f, 'r')
+        val sub = listOf(loc(x), date(x, "EEE d MMM")).filter { it.isNotEmpty() }.joinToString("  ·  ")
+        t(x, sub, 344f, 84f, 11f, x.sub, 'r', 170f)
+        hair(x, 18f, 96f, 342f, 96f)
+        val hs = x.w?.hours ?: emptyList()
+        val pick = listOf(1, 3, 5, 7, 9, 11).mapNotNull { hs.getOrNull(it) }.ifEmpty { hs.take(6) }
+        if (pick.isEmpty()) return
+        val tmin = pick.minOf { it.temp }; val tmax = pick.maxOf { it.temp }
+        val step = 280f / max(1, pick.size - 1)
+        val xs = pick.indices.map { 40f + it * step }
+        val ys = pick.map { 140f - (it.temp - tmin) / max(1f, (tmax - tmin).toFloat()) * 20f }
+        val last = max(1, pick.size - 1).toFloat()
+        for (i in 0 until pick.size - 1)
+            x.cv.drawLine(x.px(xs[i]), x.py(ys[i]), x.px(xs[i + 1]), x.py(ys[i + 1]), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                strokeWidth = 2.2f * x.u; strokeCap = Paint.Cap.ROUND; color = mixC(accA(x), accB(x), i / last) })
+        pick.forEachIndexed { i, h ->
+            x.cv.drawCircle(x.px(xs[i]), x.py(ys[i]), 2.6f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(accA(x), accB(x), i / last) })
+            t(x, "${h.temp}°", xs[i], ys[i] - 7f, 11.5f, a = 'c', maxW = step - 4f)
+            iconAt(x, h.code, h.isDay, xs[i], 161f, min(20f * x.isc, 26f))
+            t(x, h.time.take(2), xs[i], 184f, 10.5f, x.sub, 'c', step - 4f)
+        }
+    }
+
+    /** Forma: sağda formadaki gibi çapraz sarı-kırmızı bant ve üstünde logo; solda konum-saat-tarih, ortada ikon-derece. */
+    private fun xForma(x: X) {
+        if (x.lines) {
+            fun band(a: Float, col: Int) = x.cv.drawPath(Path().apply {
+                moveTo(x.px(a), 0f); lineTo(x.px(a + 32f), 0f); lineTo(x.px(a + 72f), x.py(190f)); lineTo(x.px(a + 40f), x.py(190f)); close()
+            }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+            band(262f, YEL); band(294f, RED)
+        }
+        logo(x, 314f, 95f, 19f)
+        t(x, loc(x), 20f, 36f, 14f, Ink.get(x.c, Ink.LOC) ?: x.ink, maxW = 168f, bold = true)
+        clock(x, 18f, 100f, 60f, 164f, 50f)
+        t(x, date(x, "EEEE, d MMMM"), 20f, 124f, 12f, x.sub, maxW = 168f)
+        t(x, extras(x, false, "  ·  "), 20f, 150f, 11.5f, x.sub, maxW = 168f)
+        stack(x, 222f, 26f, 168f, 76f, 84f, 38f, 72f, emptyList())
     }
 }

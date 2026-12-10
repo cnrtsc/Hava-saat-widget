@@ -74,7 +74,7 @@ class EditActivity : Activity() {
         R.layout.w_asym_big, R.layout.w_asym_edit, R.layout.w_asym_vert, R.layout.w_asym_collage -> "asym"
         R.layout.w_card_zarf, R.layout.w_card_pola, R.layout.w_card_bilet, R.layout.w_card_takvimy, R.layout.w_card_akor, R.layout.w_card_etiket, R.layout.w_card_yigin -> "card"
         R.layout.w_anim -> "anim"
-        R.layout.w_gs_renkli, R.layout.w_gs_yay, R.layout.w_gs_halka, R.layout.w_gs_ufuk, R.layout.w_gs_kapsul, R.layout.w_gs_serit, R.layout.w_gs_kare -> "gs"
+        R.layout.w_gs_renkli, R.layout.w_gs_yay, R.layout.w_gs_halka, R.layout.w_gs_ufuk, R.layout.w_gs_kapsul, R.layout.w_gs_serit, R.layout.w_gs_kare, R.layout.w_gx_halka -> "gs"
         R.layout.w_at_genis, R.layout.w_at_kare, R.layout.w_at_serit, R.layout.w_at_dikey, R.layout.w_at_buyuk -> "gs"
         R.layout.w_hv_cbeyaz, R.layout.w_hv_ckart, R.layout.w_hv_cince, R.layout.w_hv_chap, R.layout.w_hv_ckare, R.layout.w_hv_cdikey, R.layout.w_hv_cgenis -> "gs"
         R.layout.w_hv_kolon, R.layout.w_hv_ufuk, R.layout.w_hv_kose, R.layout.w_hv_cerceve, R.layout.w_hv_ikili, R.layout.w_hv_akordiyon, R.layout.w_hv_katlanir, R.layout.w_hv_hap, R.layout.w_hv_kare, R.layout.w_hv_dikey, R.layout.w_hv_serit, R.layout.w_hv_inceuzun, R.layout.w_hv_pano -> "gs"
@@ -254,7 +254,7 @@ class EditActivity : Activity() {
                 if (cn.startsWith("W_Ref")) {
                     row(s, "Zemin teması")
                     chips(s, arrayOf("Koyu", "Açık", "Bordo"), read { Cfg.int(this, "refTheme", -1) }.let { if (it in 0..2) it else when (cn.last()) { 'l' -> 1; 'b' -> 2; else -> 0 } }) { putI("refTheme", it) }
-                } else if (cn.startsWith("W_Hv") || cn.startsWith("W_Gs")) {
+                } else if (cn.startsWith("W_Hv") || cn.startsWith("W_Gs") || cn.startsWith("W_Gx")) {
                     row(s, "Zemin teması", "Başka renkler ve dokular için Zemin sekmesi.")
                     chips(s, arrayOf("Koyu", "Beyaz", "Bordo"), read { Cfg.int(this, "hvTheme", -1) }) { putI("hvTheme", it) }
                 }

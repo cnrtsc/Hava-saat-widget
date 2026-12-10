@@ -162,4 +162,8 @@
     <string name="desc_gs_kapsul">Kapsül · 4x2</string>
     <string name="desc_gs_serit">Sarı-kırmızı şerit · 4x1</string>
     <string name="desc_gs_kare">Sarı-kırmızı kare · 2x2</string>
+    <string name="desc_gx_halka">Halka saat · 4x2</string>
+    <string name="desc_gx_gunes">Gün yayı · 4x2</string>
+    <string name="desc_gx_saatlik">Saatlik · 4x2</string>
+    <string name="desc_gx_forma">Forma · 4x2</string>
 </resources>

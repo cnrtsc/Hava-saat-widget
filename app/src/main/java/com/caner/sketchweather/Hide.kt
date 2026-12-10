@@ -24,7 +24,7 @@ object Hide {
     /** Listede görünmeye devam edecek seçkin tasarımlar; geri kalanı bir kez gizlenir (silinmez, "göster" ile açılır). */
     private val KEEP = setOf("W_AtGenis", "W_AtKare", "W_AtSerit", "W_AtBuyuk",
         "W_HvCerceve", "W_Origamikart", "W_RefPd", "W_RefGd", "W_RefBd", "W_TahtaWs", "W_TahtaSs",
-        "W_GsRenkli", "W_GsYay", "W_GsHalka", "W_GsUfuk", "W_GsKapsul", "W_GsSerit", "W_GsKare")
+        "W_GsRenkli", "W_GsYay", "W_GsHalka", "W_GsUfuk", "W_GsKapsul", "W_GsSerit", "W_GsKare", "W_GxHalka", "W_GxGunes", "W_GxSaatlik", "W_GxForma")
     /** Başka bir tasarımın sadece zemin/renk farkı olan kopyaları: listede hiç gösterilmez (zemin ayarından seçilir). */
     private val DUP = setOf("W_TahtaWg", "W_TahtaWk", "W_TahtaSg", "W_RefPl", "W_RefPb", "W_RefGl", "W_RefGb", "W_RefBl", "W_RefBb", "W_HvCbeyaz", "W_HvCkart")
     fun isDup(e: Entry) = designKey(e) in DUP

@@ -604,6 +604,22 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_serit" />
         </receiver>
+        <receiver android:name=".W_GxHalka" android:exported="true" android:label="Halka saat">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gx_halka" />
+        </receiver>
+        <receiver android:name=".W_GxGunes" android:exported="true" android:label="Gün yayı">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gx_gunes" />
+        </receiver>
+        <receiver android:name=".W_GxSaatlik" android:exported="true" android:label="Saatlik">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gx_saatlik" />
+        </receiver>
+        <receiver android:name=".W_GxForma" android:exported="true" android:label="Forma">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gx_forma" />
+        </receiver>
         <receiver android:name=".W_GsKare" android:exported="true" android:label="Sarı-kırmızı kare">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_kare" />
