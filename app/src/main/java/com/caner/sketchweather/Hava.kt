@@ -1215,7 +1215,7 @@ object Hava {
         val (lab, d) = if (n in sr..ss) "Gün batımına" to ss - n else "Gün doğumuna" to (if (n < sr) sr - n else sr + 1440 - n)
         return if (d >= 60) "$lab ${d / 60} sa ${d % 60} dk" else "$lab $d dk"
     }
-    private fun cond(x: X): String { val w = x.w ?: return ""; val l = WeatherRepo.label(w.code)
+    private fun condG(x: X): String { val w = x.w ?: return ""; val l = WeatherRepo.label(w.code)
         return if (!w.isDay && wKind(w.code) <= 1) "$l · ${moonName(moonPhase())}" else l }
     private fun pill(x: X, s: String, x0: Float, y0: Float, maxW: Float) {
         if (s.isEmpty()) return
@@ -1231,7 +1231,7 @@ object Hava {
         when (v) {
             0 -> { scene(x, 0f, 0f, 360f, 190f, 150f, true, max(x.op, .02f))
                 clock(x, 18f, 72f, 58f, 200f, 20f); t(x, ld, 20f, 94f, 11f, locC, maxW = 196f)
-                temp(x, 342f, 54f, 40f, 120f, 18f, 'r'); t(x, cond(x), 342f, 72f, 10.5f, x.ink, 'r', 130f); t(x, extras(x, true, " · ").replace("Yağış ", ""), 342f, 86f, 9.5f, x.sub, 'r', 130f)
+                temp(x, 342f, 54f, 40f, 120f, 18f, 'r'); t(x, condG(x), 342f, 72f, 10.5f, x.ink, 'r', 130f); t(x, extras(x, true, " · ").replace("Yağış ", ""), 342f, 86f, 9.5f, x.sub, 'r', 130f)
                 pill(x, note(x), 18f, 110f, 200f)
                 days(x).forEachIndexed { i, d -> val xx = 22f + i * 84f
                     t(x, dn(d), xx, 178f, 11f, maxW = 30f, bold = true); icon(x, d.code, true, xx + 40f, 173f, 20f, 24f); t(x, "${d.max}°", xx + 54f, 178f, 11f, x.ink, maxW = 28f) }
@@ -1239,10 +1239,10 @@ object Hava {
             1 -> { scene(x, 0f, 0f, 360f, 90f, 78f, true, max(x.op, .02f))
                 clock(x, 16f, 56f, 46f, 150f, 8f); t(x, ld, 18f, 74f, 10f, locC, maxW = 150f)
                 logo(x, 190f, 42f, 10f)
-                temp(x, 342f, 42f, 34f, 120f, 10f, 'r'); t(x, cond(x), 342f, 58f, 10f, x.ink, 'r', 136f); t(x, note(x), 342f, 72f, 9f, x.sub, 'r', 136f) }
+                temp(x, 342f, 42f, 34f, 120f, 10f, 'r'); t(x, condG(x), 342f, 58f, 10f, x.ink, 'r', 136f); t(x, note(x), 342f, 72f, 9f, x.sub, 'r', 136f) }
             else -> { scene(x, 0f, 0f, 170f, 170f, 142f, true, max(x.op, .02f))
                 clock(x, 14f, 58f, 46f, 142f, 12f); t(x, ld, 16f, 76f, 10f, locC, maxW = 140f)
-                temp(x, 16f, 124f, 36f, 70f, 88f); t(x, cond(x), 16f, 140f, 10f, x.ink, maxW = 120f); t(x, extras(x, true, " · ").replace("Yağış ", ""), 16f, 154f, 9f, x.sub, maxW = 120f)
+                temp(x, 16f, 124f, 36f, 70f, 88f); t(x, condG(x), 16f, 140f, 10f, x.ink, maxW = 120f); t(x, extras(x, true, " · ").replace("Yağış ", ""), 16f, 154f, 9f, x.sub, maxW = 120f)
                 logo(x, 150f, 126f, 10f) }
         }
     }
@@ -1266,7 +1266,7 @@ object Hava {
         else if (inf.isNotEmpty()) t(x, "${inf[0].second} ${inf[0].first}", 346f, 76f, 10f, x.sub, 'r', 130f)
         if (Cfg.int(x.c, "bentoSky", 0) == 0) scene(x, 0f, 98f, 150f, 190f, 190f, false, tileA(x), 20f) else card(x, 0f, 98f, 150f, 190f, 20f)
         nowIcon(x, 114f, 124f, 50f, 58f)
-        temp(x, 14f, 140f, 36f, 80f, 104f); t(x, cond(x), 14f, 158f, 10f, x.ink, maxW = 92f); t(x, extras(x, true, " · ").replace("Yağış ", ""), 14f, 174f, 9.5f, x.sub, maxW = 128f)
+        temp(x, 14f, 140f, 36f, 80f, 104f); t(x, condG(x), 14f, 158f, 10f, x.ink, maxW = 92f); t(x, extras(x, true, " · ").replace("Yağış ", ""), 14f, 174f, 9.5f, x.sub, maxW = 128f)
         days(x).forEachIndexed { i, d -> val x0 = 156f + i * 68f; card(x, x0, 98f, x0 + 62f, 190f, 18f)
             t(x, dn(d), x0 + 31f, 118f, 10.5f, x.sub, 'c', 56f); icon(x, d.code, true, x0 + 31f, 142f, 30f, 34f); t(x, "${d.max}°/${d.min}°", x0 + 31f, 176f, 10.5f, x.ink, 'c', 58f) }
         if (v == 1) {
