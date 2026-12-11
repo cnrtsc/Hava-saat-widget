@@ -36,7 +36,7 @@ object GS {
 
     private var logoCache: Bitmap? = null
     private var logoStamp = 0L
-    private fun logo(c: Context): Bitmap? {
+    fun logo(c: Context): Bitmap? {
         val f = logoFile(c)
         if (!f.exists()) return null
         if (logoCache == null || f.lastModified() != logoStamp) { logoCache = BitmapFactory.decodeFile(f.path); logoStamp = f.lastModified() }

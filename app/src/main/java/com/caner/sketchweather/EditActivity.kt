@@ -59,7 +59,8 @@ class EditActivity : Activity() {
     private fun layout(): Int { val e = entry() ?: return 0; return Widgets.layoutFor(this, wid, e) }
     private fun current(): Entry? { val l = layout(); val e = entry(); return Registry.ALL.firstOrNull { it.layout == l && it.size == e?.size } }
 
-    private fun category(l: Int): String = when (l) {
+    private val NEWGS = Regex("^W_(K[A-Z]|Gx)")
+    private fun category(l: Int): String = if (NEWGS.containsMatchIn(current()?.cls?.simpleName ?: "")) "gs" else when (l) {
         R.layout.w_square5, R.layout.w_square6 -> "clock"
         R.layout.w_combo -> "combo"
         R.layout.w_roundw0, R.layout.w_roundw1, R.layout.w_roundw2, R.layout.w_square7, R.layout.w_square1, R.layout.w_square2,
@@ -101,7 +102,7 @@ class EditActivity : Activity() {
             val v = rv.apply(this, preview)
             // Önizleme kutuya sığmazsa kenarları kesilmesin: oranı koruyarak küçült.
             val availW = resources.displayMetrics.widthPixels - dp(56)
-            val availH = dp(minOf(hdp, 220))
+            val availH = dp(minOf(hdp, 180))
             val f = minOf(1f, availW / dp(wdp).toFloat(), availH / dp(hdp).toFloat())
             preview.addView(v, FrameLayout.LayoutParams((dp(wdp) * f).toInt(), (dp(hdp) * f).toInt()).apply { gravity = Gravity.CENTER })
         } catch (e: Exception) {
@@ -110,28 +111,28 @@ class EditActivity : Activity() {
     }
 
     /* ---------- küçük yardımcılar ---------- */
-    private fun section(title: String, what: String): LinearLayout = Ui.section(this, title, what).also { root.addView(it) }
+    private fun section(title: String, what: String?): LinearLayout = Ui.section(this, title, what).also { root.addView(it) }
     private fun row(s: LinearLayout, label: String, hint: String? = null) {
-        s.addView(TextView(this).apply { text = label; textSize = 14f; setTextColor(Ui.FG); setPadding(0, dp(12), 0, 0) })
-        if (hint != null) s.addView(TextView(this).apply { text = hint; textSize = 12f; setTextColor(Ui.MUTED) })
+        s.addView(TextView(this).apply { text = label; textSize = 13f; setTextColor(Ui.MUTED); setPadding(0, dp(8), 0, 0) })
+        if (hint != null) s.addView(TextView(this).apply { text = hint; textSize = 11f; setTextColor(Ui.MUTED); alpha = .7f })
     }
     private fun chips(s: LinearLayout, names: Array<String>, cur: Int, pick: (Int) -> Unit) = s.addView(Ui.chips(this, names, cur) { pick(it); build() })
 
     private var tab = 0
     private var builtTab = -1
     private var scroll: ScrollView? = null
-    private val TABS = arrayOf("Hızlı", "Tasarım", "İçerik", "Yazı", "Renk", "İkon", "Zemin")
+    private val TABS = arrayOf("Hızlı", "Tasarım", "İçerik", "Görünüm", "Zemin")
 
     private fun build() {
         val prevY = if (builtTab == tab) scroll?.scrollY ?: 0 else 0
-        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG); setPadding(dp(14), dp(28), dp(14), 0) }
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG); setPadding(dp(12), dp(22), dp(12), 0) }
         setContentView(page)
         val cur = current()
-        page.addView(TextView(this).apply { text = cur?.label ?: "Widget"; textSize = 20f; setTextColor(Ui.FG) })
+        page.addView(TextView(this).apply { text = cur?.label ?: "Widget"; textSize = 17f; setTextColor(Ui.FG) })
         preview = FrameLayout(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(96, 70, 58), Color.rgb(40, 48, 62), Color.rgb(28, 32, 42))).apply { cornerRadius = dp(20).toFloat() }
-            setPadding(dp(8), dp(10), dp(8), dp(10))
-            layoutParams = LinearLayout.LayoutParams(-1, dp(minOf(hdp, 220) + 20)).apply { topMargin = dp(8) }
+            setPadding(dp(6), dp(8), dp(6), dp(8))
+            layoutParams = LinearLayout.LayoutParams(-1, dp(minOf(hdp, 180) + 16)).apply { topMargin = dp(6) }
         }
         page.addView(preview); refreshPreview()
         // sekmeler: önizleme hep üstte kalır, altta seçili sekmenin ayarları kayar
@@ -145,9 +146,7 @@ class EditActivity : Activity() {
             0 -> quickSection(cur)
             1 -> { designSection(cur); actions() }
             2 -> { contentSection(cat); locationSection() }
-            3 -> { textSection(cat); sizeSection(cat) }
-            4 -> colorSection(cat)
-            5 -> iconSection()
+            3 -> { textSection(cat); iconSection(); colorSection(cat); sizeSection(cat) }
             else -> { backgroundSection(cat); edgesSection() }
         }
         if (root.childCount == 0) root.addView(TextView(this).apply { text = "Bu tasarımda bu sekmede ayar yok."; setTextColor(Ui.MUTED); setPadding(0, dp(16), 0, 0) })
@@ -173,17 +172,17 @@ class EditActivity : Activity() {
     /* ---------- 0. Hızlı: en çok kullanılan ayarlar tek sayfada ---------- */
     private fun quickSection(cur: Entry?) {
         val cn = cur?.cls?.simpleName ?: ""
-        val s = section("Hızlı ayarlar", "En çok kullanılanlar burada. Daha fazlası diğer sekmelerde.")
+        val s = section("Görünüm", null)
         // tema
         when {
             cn.startsWith("W_Ref") -> { row(s, "Tema"); chips(s, arrayOf("Koyu", "Açık", "Bordo"), read { Cfg.int(this, "refTheme", -1) }) { putI("refTheme", it) } }
             cn.startsWith("W_Tahta") -> { row(s, "Tahta"); chips(s, arrayOf("Kara tahta", "Yeşil tahta", "Kraft kağıt"), read { Cfg.int(this, "chalkTheme", -1) }) { putI("chalkTheme", it) } }
-            cn.startsWith("W_Hv") || cn.startsWith("W_Gs") || cn.startsWith("W_Gx") || cn.startsWith("W_K") -> { row(s, "Tema"); chips(s, arrayOf("Koyu", "Beyaz", "Bordo"), read { Cfg.int(this, "hvTheme", -1) }) { putI("hvTheme", it) } }
+            cn.startsWith("W_Hv") || cn.startsWith("W_Gs") || NEWGS.containsMatchIn(cn) -> { row(s, "Tema"); chips(s, arrayOf("Koyu", "Beyaz", "Bordo"), read { Cfg.int(this, "hvTheme", -1) }) { putI("hvTheme", it) } }
         }
         row(s, "Zemin")
         chips(s, arrayOf("Dolu", "Yarı saydam", "Saydam"), when (read { Style.opacity(this) }) { 0 -> 2; in 1..80 -> 1; else -> 0 }) { putI("opacity", intArrayOf(100, 55, 0)[it]); putI("ubg", 0) }
         if (cn in setOf("W_GsKapsul", "W_GsHalka", "W_KSira", "W_KSerit", "W_KKare", "W_KUydu", "W_KBentoA", "W_KBentoB", "W_KBentoT")) {
-            row(s, "Kutular", "Zemin saydamken de kutular dolu kalabilir.")
+            row(s, "Kutular")
             chips(s, arrayOf("Zeminle aynı", "Dolu", "Yarı saydam", "Yok"), when (intOf("tileOp", -1)) { -1 -> 0; 100 -> 1; 0 -> 3; else -> 2 }) { putI("tileOp", intArrayOf(-1, 100, 55, 0)[it]) }
             chips(s, Hava.TILE_COLORS, intOf("tileCol", 0)) { putI("tileCol", it) }
         }
@@ -193,21 +192,45 @@ class EditActivity : Activity() {
             if (cn == "W_KBentoB") { row(s, "Vurgu"); chips(s, arrayOf("Bordo-sarı", "Kutu rengi"), intOf("bentoAcc", 0)) { putI("bentoAcc", it) } }
             else { row(s, "Hava kutusu"); chips(s, arrayOf("Göğe göre", "Düz"), intOf("bentoSky", 0)) { putI("bentoSky", it) } }
         }
-        row(s, "Rakam ve yazı tipi")
+        if (category(layout()) == "gs") { val l = section("Logo", null); logoRows(l) }
+        val t = section("Yazı ve ikon", null)
+        row(t, "Yazı tipi")
         val fonts = listOf("Outfit", "Advent ince", "Montserrat ince", "Josefin ince", "Space Grotesk", "Red Hat", "Sofia dar", "Playfair", "DM Serif", "Instrument Serif", "Bebas", "Anton")
             .map { n -> Style.FONT_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }.distinct()
         val curF = read { Style.font(this) }
-        chips(s, fonts.map { Style.FONT_NAMES[it] }.toTypedArray(), fonts.indexOf(curF)) { putI("font", fonts[it]) }
-        row(s, "İkon seti")
+        chips(t, fonts.map { Style.FONT_NAMES[it] }.toTypedArray(), fonts.indexOf(curF)) { putI("font", fonts[it]) }
+        row(t, "İkon seti")
         val sets = listOf("Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
             .map { n -> Style.SHAPE_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }
-        chips(s, sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }.toTypedArray(), sets.indexOf(intOf("iconShape", -1))) { putI("iconShape", sets[it]); putI("iconStyle", 0) }
-        row(s, "Boyutlar")
-        s.addView(Ui.slider(this, { "Saat: %${60 + it * 90 / 100}" }, (intOf("sClock", 100) - 60) * 100 / 90) { putI("sClock", 60 + it * 90 / 100) })
-        s.addView(Ui.slider(this, { "Derece: %${50 + it * 150 / 100}" }, (intOf("sTemp", 100) - 50) * 100 / 150) { putI("sTemp", 50 + it * 150 / 100) })
-        s.addView(Ui.slider(this, { "İkon: %${60 + it * 190 / 100}" }, (intOf("sIcon", 100) - 60) * 100 / 190) { putI("sIcon", 60 + it * 190 / 100) })
-        s.addView(Ui.slider(this, { "Konum ve yazılar: %${60 + it * 90 / 100}" }, (intOf("sText", 100) - 60) * 100 / 90) { putI("sText", 60 + it * 90 / 100) })
+        chips(t, sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }.toTypedArray(), sets.indexOf(intOf("iconShape", -1))) { putI("iconShape", sets[it]); putI("iconStyle", 0) }
+        val z = section("Boyutlar", null)
+        z.addView(Ui.slider(this, { "Saat: %${60 + it * 90 / 100}" }, (intOf("sClock", 100) - 60) * 100 / 90) { putI("sClock", 60 + it * 90 / 100) })
+        z.addView(Ui.slider(this, { "Derece: %${50 + it * 150 / 100}" }, (intOf("sTemp", 100) - 50) * 100 / 150) { putI("sTemp", 50 + it * 150 / 100) })
+        z.addView(Ui.slider(this, { "İkon: %${60 + it * 190 / 100}" }, (intOf("sIcon", 100) - 60) * 100 / 190) { putI("sIcon", 60 + it * 190 / 100) })
+        z.addView(Ui.slider(this, { "Yazılar: %${60 + it * 90 / 100}" }, (intOf("sText", 100) - 60) * 100 / 90) { putI("sText", 60 + it * 90 / 100) })
         actions()
+    }
+
+    /** Logo: galeriden seç, kaldır, göster/gizle, görünüm ve boyut. */
+    private fun logoRows(s: LinearLayout) {
+        val has = GS.logoFile(this).exists()
+        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, 0) }
+        if (has) r.addView(ImageView(this).apply { setImageBitmap(GS.logo(this@EditActivity)); layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply { rightMargin = dp(10) } })
+        r.addView(TextView(this).apply {
+            text = if (has) "Logoyu değiştir" else "Logo seç"; textSize = 14f; setTextColor(Color.rgb(30, 22, 10)); gravity = Gravity.CENTER
+            setPadding(dp(16), dp(8), dp(16), dp(8)); background = GradientDrawable().apply { setColor(Ui.ACCENT); cornerRadius = dp(18).toFloat() }
+            setOnClickListener {
+                val i = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "image/*" }
+                try { startActivityForResult(i, 77) } catch (e: Exception) { Toast.makeText(this@EditActivity, "Galeri açılamadı", Toast.LENGTH_SHORT).show() }
+            }
+        })
+        if (has) r.addView(TextView(this).apply { text = "Kaldır"; textSize = 13f; setTextColor(Ui.MUTED); setPadding(dp(14), dp(8), dp(8), dp(8))
+            setOnClickListener { GS.logoFile(this@EditActivity).delete(); changed(); build() } })
+        r.addView(android.view.View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        r.addView(Ui.check(this, "Göster", read { Combo.show(this, "logo") }) { putB("show_logo", it) })
+        s.addView(r)
+        chips(s, GS.LOGO_BG_NAMES, read { GS.logoBg(this) }) { putI("gsLogoBg", it) }
+        s.addView(Ui.slider(this, { "Logo %${50 + it * 120 / 100}" }, (read { GS.logoSize(this) } - 50) * 100 / 120) { putI("gsLogoSize", 50 + it * 120 / 100) })
     }
 
     /* ---------- 1. Tasarım ---------- */
@@ -300,24 +323,7 @@ class EditActivity : Activity() {
                     row(s, "Zemin teması", "Başka renkler ve dokular için Zemin sekmesi.")
                     chips(s, arrayOf("Koyu", "Beyaz", "Bordo"), read { Cfg.int(this, "hvTheme", -1) }) { putI("hvTheme", it) }
                 }
-                s.addView(TextView(this).apply {
-                    text = if (GS.logoFile(this@EditActivity).exists()) "Logoyu değiştir" else "Logo seç (galeriden)"
-                    textSize = 15f; setTextColor(android.graphics.Color.rgb(30, 22, 10)); gravity = Gravity.CENTER
-                    setPadding(dp(16), dp(12), dp(16), dp(12))
-                    background = GradientDrawable().apply { setColor(Ui.ACCENT); cornerRadius = dp(22).toFloat() }
-                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
-                    setOnClickListener {
-                        val i = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "image/*" }
-                        try { startActivityForResult(i, 77) } catch (e: Exception) { Toast.makeText(this@EditActivity, "Galeri açılamadı", Toast.LENGTH_SHORT).show() }
-                    }
-                })
-                if (GS.logoFile(this).exists()) s.addView(TextView(this).apply {
-                    text = "Logoyu kaldır"; textSize = 13f; setTextColor(Ui.MUTED); setPadding(0, dp(10), 0, dp(4))
-                    setOnClickListener { GS.logoFile(this@EditActivity).delete(); changed(); build() }
-                })
-                row(s, "Logo görünümü", "Şeffaf arka planlı (PNG) logolar dairesiz de güzel durur.")
-                chips(s, GS.LOGO_BG_NAMES, read { GS.logoBg(this) }) { putI("gsLogoBg", it) }
-                s.addView(Ui.slider(this, { "Logo boyutu: %${50 + it * 120 / 100}" }, (read { GS.logoSize(this) } - 50) * 100 / 120) { putI("gsLogoSize", 50 + it * 120 / 100) })
+                logoRows(s)
                 row(s, "Sarı-kırmızı çizgi", "Zarif serideki ince çizginin bölünüşü.")
                 chips(s, GS.LINE_NAMES, read { GS.lineStyle(this) }) { putI("gsLine", it) }
                 row(s, "Gösterilecekler")

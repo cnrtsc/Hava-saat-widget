@@ -189,6 +189,7 @@ object Hava {
     }
     /** Logo: boyut ayarı en fazla %125'e kadar büyür. */
     private fun logo(x: X, cxd: Float, cyd: Float, rd: Float) {
+        if (!Combo.show(x.c, "logo")) return
         val ls = GS.logoSize(x.c) / 100f
         val drawn = min(rd * ls, rd * 1.25f)
         GS.drawLogo(x.c, x.cv, x.px(cxd), x.py(cyd), drawn * x.u / ls)

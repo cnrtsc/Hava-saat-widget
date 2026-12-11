@@ -23,15 +23,15 @@ object Ui {
 
     fun card(a: Activity): LinearLayout = LinearLayout(a).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(a, 16), dp(a, 14), dp(a, 16), dp(a, 14))
-        background = GradientDrawable().apply { setColor(CARD); cornerRadius = dp(a, 18).toFloat() }
-        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(a, 12) }
+        setPadding(dp(a, 14), dp(a, 10), dp(a, 14), dp(a, 10))
+        background = GradientDrawable().apply { setColor(CARD); cornerRadius = dp(a, 16).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(a, 8) }
     }
 
     fun section(a: Activity, title: String, hint: String? = null): LinearLayout {
         val c = card(a)
-        c.addView(TextView(a).apply { text = title; textSize = 17f; setTextColor(FG) })
-        if (hint != null) c.addView(TextView(a).apply { text = hint; textSize = 13f; setTextColor(MUTED); setPadding(0, dp(a, 2), 0, dp(a, 4)) })
+        c.addView(TextView(a).apply { text = title; textSize = 15f; setTextColor(FG); typeface = android.graphics.Typeface.DEFAULT_BOLD })
+        if (hint != null) c.addView(TextView(a).apply { text = hint; textSize = 12f; setTextColor(MUTED); setPadding(0, dp(a, 1), 0, dp(a, 2)) })
         return c
     }
 
@@ -56,20 +56,20 @@ object Ui {
         val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
         names.forEachIndexed { i, n ->
             row.addView(TextView(a).apply {
-                text = n; textSize = 14f
+                text = n; textSize = 13f
                 setTextColor(if (i == checked) Color.rgb(30, 22, 10) else FG)
-                setPadding(dp(a, 14), dp(a, 8), dp(a, 14), dp(a, 8))
+                setPadding(dp(a, 12), dp(a, 6), dp(a, 12), dp(a, 6))
                 background = GradientDrawable().apply {
                     setColor(if (i == checked) ACCENT else Color.rgb(46, 51, 62)); cornerRadius = dp(a, 20).toFloat()
                 }
-                layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(a, 8) }
+                layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(a, 6) }
                 setOnClickListener { onPick(i) }
             })
         }
         return android.widget.HorizontalScrollView(a).apply {
             isHorizontalScrollBarEnabled = false
             addView(row)
-            setPadding(0, dp(a, 4), 0, dp(a, 4))
+            setPadding(0, dp(a, 3), 0, dp(a, 3))
         }
     }
 
@@ -79,9 +79,9 @@ object Ui {
     }
 
     fun slider(a: Activity, title: (Int) -> String, v: Int, onDone: (Int) -> Unit): LinearLayout {
-        val box = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        val lab = label(a, title(v))
-        box.addView(lab)
+        val box = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, dp(a, 2), 0, dp(a, 2)) }
+        val lab = TextView(a).apply { text = title(v); textSize = 13f; setTextColor(MUTED) }
+        box.addView(lab, LinearLayout.LayoutParams(0, -2, 1f))
         box.addView(SeekBar(a).apply {
             max = 100; progress = v
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -89,7 +89,7 @@ object Ui {
                 override fun onStartTrackingTouch(s: SeekBar?) {}
                 override fun onStopTrackingTouch(s: SeekBar?) { onDone(s?.progress ?: v) }
             })
-        })
+        }, LinearLayout.LayoutParams(0, -2, 1.6f))
         return box
     }
 }
