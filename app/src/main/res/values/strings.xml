@@ -170,4 +170,10 @@
     <string name="desc_k_serit">Kapsül şerit · 4x1</string>
     <string name="desc_k_kare">Kapsül kare · 2x2</string>
     <string name="desc_k_uydu">Kadran: halka gün ışığını gösterir, kenarda 3 gün dairesi ve logo madalyonu</string>
+    <string name="desc_k_gok">Zemin o anın göğü: saat, hava ve gün ışığına göre değişir</string>
+    <string name="desc_k_gokserit">Gökyüzü penceresi, ince şerit</string>
+    <string name="desc_k_gokkare">Gökyüzü penceresi, kare</string>
+    <string name="desc_k_bentoa">Saat üstte, göğe göre renkli hava kutusu ve 3 gün</string>
+    <string name="desc_k_bentob">Dört kutu: saat, hava, logo ve bilgi</string>
+    <string name="desc_k_bentot">4x3: saat, hava, günler, saatlik tahmin ve bilgi</string>
 </resources>

@@ -189,6 +189,12 @@ object Widgets {
         R.layout.w_gs_kapsul to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_gs_serit to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_gs_kare to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_k_bentot to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_k_bentob to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_k_bentoa to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_k_gokkare to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_k_gokserit to Spec(30f, 30f, 11f, "EEE"),
+        R.layout.w_k_gok to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_k_uydu to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_k_kare to Spec(30f, 30f, 11f, "EEE"),
         R.layout.w_k_serit to Spec(30f, 30f, 11f, "EEE"),
@@ -221,6 +227,12 @@ object Widgets {
         R.layout.w_compact3 to Spec(30f, 18f, 11f, "EEE")
     )
     private val DIAL_LAYOUTS = setOf(
+        R.layout.w_k_bentot,
+        R.layout.w_k_bentob,
+        R.layout.w_k_bentoa,
+        R.layout.w_k_gokkare,
+        R.layout.w_k_gokserit,
+        R.layout.w_k_gok,
         R.layout.w_k_uydu,
         R.layout.w_k_kare,
         R.layout.w_k_serit,
@@ -900,6 +912,12 @@ object Widgets {
             R.layout.w_k_serit -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_SERIT)))
             R.layout.w_k_kare -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_KARE)))
             R.layout.w_k_uydu -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_UYDU)))
+            R.layout.w_k_gok -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_GOK)))
+            R.layout.w_k_gokserit -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_GOK_S)))
+            R.layout.w_k_gokkare -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_GOK_K)))
+            R.layout.w_k_bentoa -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_BEN_A)))
+            R.layout.w_k_bentob -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_BEN_B)))
+            R.layout.w_k_bentot -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.K_BEN_T)))
             R.layout.w_gs_kare -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Hava.render(c, w, wdp, hdp, Hava.G_KARE)))
             R.layout.w_card_zarf -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Cards.render(c, w, wdp, hdp, Cards.ZARF)))
             R.layout.w_card_pola -> v.setImageViewBitmap(R.id.dial, Decor.decorate(c, w, Cards.render(c, w, wdp, hdp, Cards.POLA)))

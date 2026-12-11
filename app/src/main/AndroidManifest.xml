@@ -636,6 +636,30 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_uydu" />
         </receiver>
+        <receiver android:name=".W_KGok" android:exported="true" android:label="Gökyüzü penceresi">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_gok" />
+        </receiver>
+        <receiver android:name=".W_KGokSerit" android:exported="true" android:label="Gökyüzü şerit">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_gokserit" />
+        </receiver>
+        <receiver android:name=".W_KGokKare" android:exported="true" android:label="Gökyüzü kare">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_gokkare" />
+        </receiver>
+        <receiver android:name=".W_KBentoA" android:exported="true" android:label="Bento pano">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_bentoa" />
+        </receiver>
+        <receiver android:name=".W_KBentoB" android:exported="true" android:label="Bento sade">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_bentob" />
+        </receiver>
+        <receiver android:name=".W_KBentoT" android:exported="true" android:label="Bento büyük">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_bentot" />
+        </receiver>
         <receiver android:name=".W_GsKare" android:exported="true" android:label="Sarı-kırmızı kare">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_kare" />
