@@ -186,7 +186,7 @@ class EditActivity : Activity() {
             chips(s, arrayOf("Zeminle aynı", "Dolu", "Yarı saydam", "Yok"), when (intOf("tileOp", -1)) { -1 -> 0; 100 -> 1; 0 -> 3; else -> 2 }) { putI("tileOp", intArrayOf(-1, 100, 55, 0)[it]) }
             chips(s, Hava.TILE_COLORS, intOf("tileCol", 0)) { putI("tileCol", it) }
         }
-        if (cn.startsWith("W_KGok")) { row(s, "Ufuk"); chips(s, arrayOf("Tepeler", "Şehir", "Deniz", "Yok"), intOf("gokUfuk", 0)) { putI("gokUfuk", it) } }
+        if (cn.startsWith("W_KGok")) { val uv = intArrayOf(4, 5, 0, 2, 3); row(s, "Silüet"); chips(s, arrayOf("Ankara", "İstanbul", "Tepeler", "Deniz", "Yok"), uv.indexOf(intOf("gokUfuk", 4))) { putI("gokUfuk", uv[it]) } }
         if (cn.startsWith("W_KBento")) {
             row(s, "Bilgi kutusu"); chips(s, arrayOf("Gün ışığı", "Rüzgar · nem", "UV · hava kalitesi", "Logo"), intOf("bentoInfo", 0)) { putI("bentoInfo", it) }
             if (cn == "W_KBentoB") { row(s, "Vurgu"); chips(s, arrayOf("Bordo-sarı", "Kutu rengi"), intOf("bentoAcc", 0)) { putI("bentoAcc", it) } }

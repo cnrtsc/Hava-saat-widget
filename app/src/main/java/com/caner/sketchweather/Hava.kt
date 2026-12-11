@@ -1176,7 +1176,8 @@ object Hava {
         cv.restore()
     }
     private fun horizon(x: X, x0: Float, x1: Float, y1: Float, hz: Float, sk: SkyC, alpha: Float) {
-        val mode = Cfg.int(x.c, "gokUfuk", 0); if (mode == 3) return
+        val mode = Cfg.int(x.c, "gokUfuk", 4); if (mode == 3) return
+        if (mode >= 4) { landmarks(x, x0, x1, y1, hz, sk, alpha, mode == 5); return }
         val col = mixC(sk.bot, Color.rgb(8, 8, 16), .8f); val cv = x.cv
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col; this.alpha = (255 * alpha).toInt() }
         when (mode) {
@@ -1230,13 +1231,7 @@ object Hava {
         val ld = listOf(lc, date(x, "EEEE d MMMM")).filter { it.isNotEmpty() }.joinToString(" · ")
         val locC = Ink.get(x.c, Ink.LOC) ?: x.ink
         when (v) {
-            0 -> { scene(x, 0f, 0f, 360f, 190f, 150f, true, max(x.op, .02f))
-                clock(x, 18f, 72f, 58f, 200f, 20f); t(x, ld, 20f, 94f, 11f, locC, maxW = 196f)
-                temp(x, 342f, 54f, 40f, 120f, 18f, 'r'); t(x, condG(x), 342f, 72f, 10.5f, x.ink, 'r', 130f); t(x, extras(x, true, " · ").replace("Yağış ", ""), 342f, 86f, 9.5f, x.sub, 'r', 130f)
-                pill(x, note(x), 18f, 110f, 200f)
-                days(x).forEachIndexed { i, d -> val xx = 22f + i * 84f
-                    t(x, dn(d), xx, 178f, 11f, maxW = 30f, bold = true); icon(x, d.code, true, xx + 40f, 173f, 20f, 24f); t(x, "${d.max}°", xx + 54f, 178f, 11f, x.ink, maxW = 28f) }
-                logo(x, 334f, 172f, 11f) }
+            0 -> gokGenis(x)
             1 -> { scene(x, 0f, 0f, 360f, 90f, 78f, true, max(x.op, .02f))
                 clock(x, 16f, 56f, 46f, 150f, 8f); t(x, ld, 18f, 74f, 10f, locC, maxW = 150f)
                 logo(x, 190f, 42f, 10f)
@@ -1295,5 +1290,97 @@ object Hava {
         val inf = info(x).ifEmpty { listOf((x.w?.sunset ?: "--") to "Gün batımı", (x.w?.wind?.let { "$it km/s" } ?: "--") to "Rüzgar") }
         t(x, inf[0].first, 328f, 152f, 11f, x.ink, 'c', 58f); t(x, inf[0].second.lowercase(tr), 328f, 165f, 8.5f, x.sub, 'c', 58f)
         t(x, "${inf[1].second.lowercase(tr)} ${inf[1].first}", 328f, 181f, 8.5f, x.sub, 'c', 58f)
+    }
+
+    /** Şehir silüeti: Ankara (Kale, Anıtkabir, Kocatepe, Kızılay, Atakule) ya da İstanbul. Uzak katman puslu, yakın katman net. */
+    private fun landmarks(x: X, x0: Float, x1: Float, y1: Float, hz: Float, sk: SkyC, alpha: Float, ist: Boolean) {
+        val cv = x.cv; val sx = (x1 - x0) / 360f; val sy = min(1f, max(.6f, sx))
+        fun X(v: Float) = x.px(x0 + v * sx); fun Y(v: Float) = x.py(hz + v * sy)
+        val A = (255 * alpha).toInt()
+        val near = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(sk.bot, Color.rgb(8, 8, 16), .86f); this.alpha = A }
+        val far = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(mixC(sk.bot, sk.mid, .5f), Color.rgb(10, 10, 20), .5f); this.alpha = A }
+        fun R(p: Paint, a: Float, b: Float, c: Float, d: Float) = cv.drawRect(X(a), Y(b), X(c), Y(d), p)
+        fun poly(p: Paint, vararg v: Float) { val pa = Path(); pa.moveTo(X(v[0]), Y(v[1])); var i = 2; while (i < v.size) { pa.lineTo(X(v[i]), Y(v[i + 1])); i += 2 }; pa.close(); cv.drawPath(pa, p) }
+        fun dome(p: Paint, cx: Float, base: Float, r: Float, hr: Float) { cv.drawArc(RectF(X(cx - r), Y(base - hr), X(cx + r), Y(base + hr)), 180f, 180f, true, p); R(p, cx - .4f, base - hr - 3f, cx + .4f, base - hr) }
+        fun minaret(p: Paint, mx: Float, base: Float, h: Float, w: Float) {
+            R(p, mx - w / 2, base - h, mx + w / 2, base); for (k in floatArrayOf(.55f, .78f)) R(p, mx - w * .9f, base - h * k - .7f, mx + w * .9f, base - h * k)
+            poly(p, mx - w / 2, base - h, mx + w / 2, base - h, mx, base - h * 1.2f) }
+        // uzak katman: tepeler ve bloklar
+        val hp = Path(); hp.moveTo(X(0f), Y(0f)); var v = 0f
+        while (v <= 360f) { hp.lineTo(X(v), Y(-14f - 6f * kotlin.math.sin(v / 45f + 2f) - 3f * kotlin.math.sin(v / 15f))); v += 3f }
+        hp.lineTo(X(360f), Y(0f)); hp.close(); cv.drawPath(hp, far)
+        val r1 = java.util.Random(1); v = 0f
+        while (v < 360f) { val w = floatArrayOf(4f, 6f, 8f)[r1.nextInt(3)]; val h = floatArrayOf(6f, 9f, 12f, 15f)[r1.nextInt(4)]; R(far, v, -8f - h, v + w - .6f, 0f); v += w + floatArrayOf(0f, 1f, 3f)[r1.nextInt(3)] }
+        if (ist) { // köprü ve Çamlıca
+            R(far, 190f, -6f, 284f, -5f); for (tx in floatArrayOf(212f, 262f)) { R(far, tx - 1f, -26f, tx + 1f, -2f); R(far, tx - 2.2f, -26f, tx + 2.2f, -24.5f) }
+            val cp = Paint(far).apply { style = Paint.Style.STROKE; strokeWidth = .5f * x.u }; val cb = Path(); cb.moveTo(X(190f), Y(-6f)); cb.lineTo(X(212f), Y(-26f)); cb.quadTo(X(237f), Y(-8f), X(262f), Y(-26f)); cb.lineTo(X(284f), Y(-6f)); cv.drawPath(cb, cp)
+            poly(far, 298.4f, -9f, 301.6f, -9f, 300.8f, -34f, 299.2f, -34f); R(far, 297.4f, -30f, 302.6f, -27f) }
+        // pus
+        cv.drawRect(X(0f), Y(-30f), X(360f), Y(2f), Paint().apply { color = mixC(sk.bot, Color.WHITE, .1f); this.alpha = (80 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) })
+        // yakın katman: kent dokusu
+        val r3 = java.util.Random(3); v = 0f
+        while (v < 360f) { val w = floatArrayOf(5f, 7f, 9f, 11f)[r3.nextInt(4)]; val h = floatArrayOf(4f, 6f, 8f, 10f, 12f)[r3.nextInt(5)]; R(near, v, -h, v + w + .3f, 0f); v += w }
+        val towers = if (ist) emptyList() else listOf(floatArrayOf(206f, 7f, 30f), floatArrayOf(214f, 6f, 38f), floatArrayOf(221f, 8f, 26f), floatArrayOf(231f, 5f, 44f), floatArrayOf(238f, 7f, 32f), floatArrayOf(247f, 6f, 22f))
+        if (!ist) {
+            // Ankara Kalesi
+            val kp = Path(); kp.moveTo(X(0f), Y(0f)); v = 0f; while (v <= 90f) { kp.lineTo(X(v), Y(-14f * kotlin.math.exp(-((v - 40f) / 30f).let { it * it }) - 2f)); v += 2f }; kp.lineTo(X(90f), Y(0f)); kp.close(); cv.drawPath(kp, near)
+            R(near, 20f, -22f, 62f, -12f); v = 20f; while (v < 62f) { R(near, v, -24f, v + 2f, -22f); v += 4f }
+            for ((tx, th) in listOf(22f to 30f, 40f to 34f, 58f to 29f)) { R(near, tx - 3f, -th, tx + 3f, -12f); for (k in floatArrayOf(0f, 2.5f, 5f)) R(near, tx - 3f + k, -th - 2f, tx - 2f + k, -th) }
+            R(near, 39.7f, -50f, 40.3f, -34f); poly(Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(200, 30, 45); this.alpha = A }, 40.3f, -50f, 49f, -47f, 40.3f, -44f)
+            // Anıtkabir
+            val ap = Path(); ap.moveTo(X(84f), Y(0f)); v = 84f; while (v <= 136f) { ap.lineTo(X(v), Y(-6f * kotlin.math.exp(-((v - 110f) / 22f).let { it * it }))); v += 2f }; ap.lineTo(X(136f), Y(0f)); ap.close(); cv.drawPath(ap, near)
+            R(near, 96f, -9f, 124f, -7f); R(near, 97f, -18f, 123f, -16f); R(near, 96f, -20f, 124f, -18f); v = 98f; while (v < 123f) { R(near, v, -16f, v + .9f, -9f); v += 2f }
+            // Kocatepe
+            val kx = 170f; R(near, kx - 16f, -10f, kx + 16f, 0f); for (o in floatArrayOf(-9f, 9f)) dome(near, kx + o, -10f, 5f, 3.5f)
+            R(near, kx - 10f, -15f, kx + 10f, -10f); dome(near, kx, -15f, 12f, 11f); for (o in floatArrayOf(-21f, -18f, 18f, 21f)) minaret(near, kx + o, 0f, 44f, 1.5f)
+            for (t in towers) R(near, t[0], -t[2], t[0] + t[1], 0f)
+            // Atakule
+            val ax = 306f; poly(near, ax - 3.4f, 0f, ax - 1.6f, -36f, ax + 1.6f, -36f, ax + 3.4f, 0f)
+            cv.drawOval(RectF(X(ax - 6.5f), Y(-46f), X(ax + 6.5f), Y(-34f)), near); R(near, ax - 7.5f, -41f, ax + 7.5f, -39.5f); R(near, ax - .4f, -54f, ax + .4f, -45f)
+        } else {
+            fun mosque(cx: Float, base: Float, s: Float, mins: Int) {
+                R(near, cx - 20 * s, base - 8 * s, cx + 20 * s, base); for (o in floatArrayOf(-11f, 11f)) dome(near, cx + o * s, base - 8 * s, 6 * s, 4 * s)
+                R(near, cx - 10 * s, base - 13 * s, cx + 10 * s, base - 8 * s); dome(near, cx, base - 13 * s, 10 * s, 9 * s)
+                val xs = if (mins == 4) floatArrayOf(-26f, -21f, 21f, 26f) else floatArrayOf(-28f, -23f, -18f, 18f, 23f, 28f)
+                for (o in xs) minaret(near, cx + o * s, base, (if (kotlin.math.abs(o) < 23) 34f else 28f) * s, 1.6f * s) }
+            mosque(62f, -2f, .95f, 4); mosque(150f, 0f, .72f, 6)
+            val gx = 118f; val gb = -7f; poly(near, gx - 5f, gb, gx - 4f, gb - 20f, gx + 4f, gb - 20f, gx + 5f, gb); R(near, gx - 5.2f, gb - 23f, gx + 5.2f, gb - 20f); R(near, gx - 4.2f, gb - 26f, gx + 4.2f, gb - 23f); poly(near, gx - 5f, gb - 26f, gx + 5f, gb - 26f, gx, gb - 40f)
+            poly(near, gx - 8f, 0f, gx - 4f, gb, gx + 4f, gb, gx + 9f, 0f)
+            val kx = 236f; R(near, kx - 2f, -8f, kx + 2f, 0f); poly(near, kx - 2.6f, -8f, kx + 2.6f, -8f, kx, -14f); R(near, kx + 2f, -3f, kx + 6f, 0f)
+        }
+        // gece ışıkları
+        if (sk.night > .15f) {
+            val lp = Paint().apply { color = Color.rgb(255, 196, 110); this.alpha = (200 * sk.night * alpha).toInt() }; val r9 = java.util.Random(9)
+            repeat(200) { val lx = r9.nextFloat() * 360f; val ly = -1f - r9.nextFloat() * 9f; R(lp, lx, ly, lx + .9f, ly + 1f) }
+            val wp = Paint().apply { color = Color.rgb(255, 220, 150); this.alpha = (190 * sk.night * alpha).toInt() }
+            for (t in towers) { var yy = -t[2] + 2f; while (yy < -2f) { var xx = t[0] + 1f; while (xx < t[0] + t[1] - 1f) { if (r9.nextFloat() < .55f) R(wp, xx, yy, xx + .8f, yy + 1f); xx += 2f }; yy += 3f } }
+            if (!ist) { R(wp, 300f, -41.5f, 312f, -39f); cv.drawCircle(X(306f), Y(-54f), .9f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(255, 60, 60); this.alpha = (255 * sk.night * alpha).toInt() }) }
+        }
+        // zemin
+        cv.drawRect(X(0f), Y(0f), X(360f), x.py(y1), near)
+    }
+
+    /** Gökyüzü penceresi 4x2: saat | gün-tarih, ikon | derece; bilgi hapı; silüet; ufukta sarı-kırmızı çizgi; altta 3 gün. */
+    private fun gokGenis(x: X) {
+        scene(x, 0f, 0f, 360f, 190f, 140f, true, max(x.op, .02f))
+        val div = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(120, 255, 255, 255); strokeWidth = .8f * x.u }
+        clock(x, 16f, 58f, 46f, 104f, 20f)
+        x.cv.drawLine(x.px(124f), x.py(24f), x.px(124f), x.py(58f), div)
+        t(x, date(x, "EEEE"), 134f, 38f, 14f, x.ink, maxW = 96f, bold = true)
+        val lc = WeatherRepo.city(x.c).substringBefore(",").takeIf { Combo.show(x.c, "loc") }
+        t(x, date(x, "d MMMM"), 134f, 56f, 13f, x.sub, maxW = 96f)
+        nowIcon(x, 254f, 40f, 44f, 52f)
+        x.cv.drawLine(x.px(284f), x.py(24f), x.px(284f), x.py(66f), div)
+        temp(x, 292f, 52f, 34f, 64f, 20f)
+        t(x, condG(x).substringBefore(" ·"), 292f, 66f, 9.5f, x.ink, maxW = 64f); t(x, feels(x)?.let { "His $it°" } ?: "", 292f, 78f, 9f, x.sub, maxW = 64f)
+        pill(x, listOfNotNull(lc, note(x).takeIf { it.isNotEmpty() }).joinToString(" · "), 16f, 68f, 230f)
+        if (x.lines) x.cv.drawLine(0f, x.py(141f), x.px(360f), x.py(141f), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            strokeWidth = 1.6f * x.u; shader = LinearGradient(0f, 0f, x.px(360f), 0f, accA(x), accB(x), Shader.TileMode.CLAMP) })
+        days(x).forEachIndexed { i, d -> val xx = 20f + i * 100f
+            x.cv.drawCircle(x.px(xx + 10f), x.py(162f), 18f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(x.px(xx + 10f), x.py(162f), 18f * x.u, Color.argb(46, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP) })
+            icon(x, d.code, true, xx + 10f, 161f, 32f, 36f)
+            t(x, dn(d), xx + 32f, 160f, 11f, x.ink, maxW = 60f, bold = true); t(x, "${d.max}° / ${d.min}°", xx + 32f, 174f, 10.5f, x.sub, maxW = 60f)
+            if (i > 0) x.cv.drawLine(x.px(xx - 8f), x.py(150f), x.px(xx - 8f), x.py(172f), div) }
+        logo(x, 334f, 160f, 11f)
     }
 }
