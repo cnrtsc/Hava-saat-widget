@@ -1295,7 +1295,8 @@ object Hava {
     /** Şehir silüeti: Ankara (Kale, Anıtkabir, Kocatepe, Kızılay, Atakule) ya da İstanbul. Uzak katman puslu, yakın katman net. */
     private fun landmarks(x: X, x0: Float, x1: Float, y1: Float, hz: Float, sk: SkyC, alpha: Float, ist: Boolean) {
         val cv = x.cv; val sx = (x1 - x0) / 360f; val sy = min(1f, max(.6f, sx))
-        fun X(v: Float) = x.px(x0 + v * sx); fun Y(v: Float) = x.py(hz + v * sy)
+        fun X(v: Float) = x.px(x0 + v * sx)
+        fun Y(v: Float) = x.py(hz + v * sy)
         val A = (255 * alpha).toInt()
         val near = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(sk.bot, Color.rgb(8, 8, 16), .86f); this.alpha = A }
         val far = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(mixC(sk.bot, sk.mid, .5f), Color.rgb(10, 10, 20), .5f); this.alpha = A }
