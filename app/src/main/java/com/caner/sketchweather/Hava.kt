@@ -788,20 +788,41 @@ object Hava {
     }
 
     /** Kapsül: solda yuvarlak köşeli hava karosu, ortada saat ve sarı-kırmızı alt çizgi, sağda gün hapları. */
+    /** Aynı çizimi farklı yazı renkleriyle sürdürmek için kopya. */
+    private fun X.inked(ink: Int, sub: Int, shadow: Boolean = this.shadow) = X(c, w, cv, sx, sy, u, op, th, ink, sub, ink, clockTf, tempTf, textTf, boldTf, fakeBold, shadow, isc, lines, shape)
+    /** Günün havasına göre kutu rengi. */
+    private fun dayTint(code: Int) = when (wKind(code)) { 0 -> if (code == 0) Color.rgb(96, 158, 226) else Color.rgb(112, 160, 214); 1 -> if (code == 3) Color.rgb(128, 138, 154) else Color.rgb(120, 156, 200)
+        2 -> Color.rgb(146, 152, 162); 3 -> Color.rgb(92, 110, 138); 4 -> Color.rgb(160, 176, 200); else -> Color.rgb(72, 78, 98) }
+    /** Sol kutudaki iki satır: seçilebilir. */
+    private fun sideLines(x: X): List<String> { val w = x.w
+        return when (Cfg.int(x.c, "kapInfo", 0)) {
+            1 -> listOf(w?.wind?.let { "Rüzgar $it km/s" } ?: "", w?.humidity?.let { "Nem %$it" } ?: "")
+            2 -> listOf(w?.uv?.let { "UV $it" } ?: "", w?.aqi?.let { "Hava kal. $it" } ?: "")
+            3 -> listOf(w?.sunrise?.let { "Doğuş $it" } ?: "", w?.sunset?.let { "Batış $it" } ?: "")
+            4 -> listOf(condG(x).substringBefore(" ·"), feels(x)?.let { "His $it°" } ?: "")
+            else -> listOf(feels(x)?.let { "His $it°" } ?: "", rain(x)?.let { "Yağış %$it" } ?: "") } }
     private fun gKapsul(x: X) {
-        card(x, 14f, 14f, 108f, 176f, 26f)
-        stack(x, 61f, 22f, 172f, 58f, 84f, 34f, 86f, listOf(feels(x)?.let { "His $it°" } ?: "", rain(x)?.let { "Yağış %$it" } ?: ""), 11f, 15f)
+        val sky = Cfg.int(x.c, "kapSky", 0) == 1
+        val wx = if (sky) x.inked(Color.WHITE, Color.argb(230, 236, 240, 248), true) else x
+        if (sky) scene(x, 14f, 14f, 108f, 176f, 176f, false, max(tileA(x), .85f), 26f) else card(x, 14f, 14f, 108f, 176f, 26f)
+        stack(wx, 61f, 22f, 172f, 58f, 84f, 34f, 86f, sideLines(x), 11f, 15f)
         t(x, loc(x), 184f, 42f, 13.5f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 124f, bold = true)
         clock(x, 184f, 104f, 54f, 124f, 56f, 'c')
-        rl(x, 140f, 118f, 181f, 118f, YEL, 2.4f); rl(x, 187f, 118f, 228f, 118f, RED, 2.4f)
+        when (Cfg.int(x.c, "kapLine", 0)) {
+            0 -> { rl(x, 140f, 118f, 181f, 118f, YEL, 2.4f); rl(x, 187f, 118f, 228f, 118f, RED, 2.4f) }
+            1 -> gsLine(x, 0, floatArrayOf(140f, 118f, 228f))
+            2 -> { rl(x, 120f, 30f, 120f, 160f, YEL, 2.2f); rl(x, 248f, 30f, 248f, 160f, RED, 2.2f) }
+        }
         t(x, date(x, "EEEE, d MMMM"), 184f, 140f, 12f, x.sub, 'c', 124f)
         logo(x, 184f, 164f, 11f)
+        val tint = Cfg.int(x.c, "kapDays", 0) == 1
+        val dx = if (tint) x.inked(Color.WHITE, Color.argb(225, 236, 240, 248), true) else x
         days(x).forEachIndexed { i, d ->
             val y0 = 18f + i * 54f
-            card(x, 258f, y0, 346f, y0 + 46f, 23f)
+            card(x, 258f, y0, 346f, y0 + 46f, 23f, if (tint) dayTint(d.code) else null)
             icon(x, d.code, true, 280f, y0 + 23f, 28f, 34f)
-            t(x, dn(d), 300f, y0 + 20f, 12f, maxW = 40f, bold = true)
-            t(x, "${d.max}° / ${d.min}°", 300f, y0 + 36f, 10.5f, x.sub, maxW = 42f)
+            t(dx, dn(d), 300f, y0 + 20f, 12f, dx.ink, maxW = 40f, bold = true)
+            t(dx, "${d.max}° / ${d.min}°", 300f, y0 + 36f, 10.5f, dx.sub, maxW = 42f)
         }
     }
 

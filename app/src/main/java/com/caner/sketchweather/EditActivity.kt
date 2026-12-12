@@ -188,6 +188,12 @@ class EditActivity : Activity() {
         }
         if (cn.startsWith("W_KGok")) { val uv = intArrayOf(6, 4, 5, 0, 2, 3); row(s, "Silüet"); chips(s, arrayOf("Kasaba", "Ankara", "İstanbul", "Tepeler", "Deniz", "Yok"), uv.indexOf(intOf("gokUfuk", 6))) { putI("gokUfuk", uv[it]) }
             if (cn == "W_KGok") { row(s, "Sarı-kırmızı çizgi"); chips(s, arrayOf("Ufukta", "Saatin altında", "En altta", "Yok"), intOf("gokLine", 0)) { putI("gokLine", it) } } }
+        if (cn == "W_GsKapsul") {
+            row(s, "Sol kutu"); chips(s, arrayOf("Düz", "Havaya göre gök"), intOf("kapSky", 0)) { putI("kapSky", it) }
+            row(s, "Sol kutu bilgisi"); chips(s, arrayOf("His · yağış", "Rüzgar · nem", "UV · hava kal.", "Doğuş · batış", "Durum · his"), intOf("kapInfo", 0)) { putI("kapInfo", it) }
+            row(s, "Gün kutuları"); chips(s, arrayOf("Düz", "Havaya göre renkli"), intOf("kapDays", 0)) { putI("kapDays", it) }
+            row(s, "Sarı-kırmızı çizgi"); chips(s, arrayOf("İkiye bölünmüş", "Tek degrade", "Dikey ayraçlar", "Yok"), intOf("kapLine", 0)) { putI("kapLine", it) }
+        }
         if (cn == "W_KBentoH") {
             row(s, "Alt yazı"); chips(s, arrayOf("Gün ışığı", "Yağış", "Rüzgar · nem", "UV · hava kalitesi", "Doğuş · batış", "Yok"), intOf("bentoNote", 0)) { putI("bentoNote", it) }
             row(s, "Sarı-kırmızı çizgi"); chips(s, arrayOf("Saatin altında", "Kartın altında", "Gök kutusunda", "Yok"), intOf("gsLinePos", 0)) { putI("gsLinePos", it) }
@@ -728,7 +734,7 @@ class EditActivity : Activity() {
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos", "kapSky", "kapInfo", "kapDays", "kapLine") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {
