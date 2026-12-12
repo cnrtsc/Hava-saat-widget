@@ -33,7 +33,7 @@ object Hava {
     const val G_RENKLI = 25; const val G_YAY = 26; const val G_HALKA = 27; const val G_UFUK = 28; const val G_KAPSUL = 29; const val G_SERIT = 30; const val G_KARE = 31
     const val GX_HALKA = 32; const val GX_GUNES = 33; const val GX_SAATLIK = 34; const val GX_FORMA = 35
     const val K_SIRA = 36; const val K_SERIT = 37; const val K_KARE = 38; const val K_UYDU = 39
-    const val K_GOK = 40; const val K_GOK_S = 41; const val K_GOK_K = 42; const val K_BEN_A = 43; const val K_BEN_B = 44; const val K_BEN_T = 45
+    const val K_GOK = 40; const val K_GOK_S = 41; const val K_GOK_K = 42; const val K_BEN_A = 43; const val K_BEN_B = 44; const val K_BEN_T = 45; const val K_BEN_H = 46
     private const val SH_METEO = 38
     const val AT_GENIS = 20; const val AT_KARE = 21; const val AT_SERIT = 22; const val AT_DIKEY = 23; const val AT_BUYUK = 24
     private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33; private const val SH_GLOSS = 34; private const val SH_LINE = 35
@@ -70,7 +70,7 @@ object Hava {
         val rad = if (form == CER_HAP || form == G_SERIT) H / 2 else min((if (isAt(form)) 26 else 22) * u, H / 2)
         val clip = Path().apply { addRoundRect(RectF(0f, 0f, W, H), rad, rad, Path.Direction.CW) }
         if (op > .02f && isAt(form)) { cv.save(); cv.clipPath(clip); Decor.atmos(cv, RectF(0f, 0f, W, H), w, (op * 255).toInt()); cv.restore() }
-        else if (op > .02f && form != AKORDIYON && form != KATLANIR && !uni && form !in K_GOK..K_BEN_T) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
+        else if (op > .02f && form != AKORDIYON && form != KATLANIR && !uni && form !in K_GOK..K_BEN_H) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
         Ink.setBg(if (op >= .5f && !isAt(form)) th.bg else null)
         val ink = Ink.get(c, Ink.TEXT) ?: Style.textColor(c) ?: th.ink
         val sub = Ink.get(c, Ink.SUB) ?: if (isAt(form)) Color.argb(200, 255, 255, 255) else th.sub
@@ -85,7 +85,7 @@ object Hava {
         val boldTf = if (customText || at) textTf else c.resources.getFont(R.font.f_outfitb_c)
         val x = X(c, w, cv, sx, sy, u, op, th, ink, sub, Ink.get(c, Ink.TEMP) ?: ink, clockTf, tempTf, textTf, boldTf, customText,
             op < .45f || form in K_GOK..K_GOK_K, Style.iconScale(c), GS.lineStyle(c) != 4,
-            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE, K_SIRA, K_SERIT, K_KARE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA, K_UYDU -> SH_GLOSS; in K_GOK..K_BEN_T -> SH_METEO; else -> SH_REAL })
+            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE, K_SIRA, K_SERIT, K_KARE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA, K_UYDU -> SH_GLOSS; in K_GOK..K_BEN_H -> SH_METEO; else -> SH_REAL })
         cv.save(); cv.clipPath(clip)
         if (uni) cv.translate((W - bw * u) / 2, (H - bh * u) / 2)
         when (form) {
@@ -94,7 +94,7 @@ object Hava {
             CER_BEYAZ -> cerceve(x); CER_INCE -> cInce(x, false); CER_HAP -> cInce(x, true); CER_KARE -> cKare(x); CER_DIKEY -> cDikey(x)
             CER_GENIS -> cGenis(x); CER_KART -> cKart(x)
             K_SIRA -> kSira(x); K_SERIT -> kSerit(x); K_KARE -> kKare(x); K_UYDU -> kUydu(x)
-            K_GOK -> gok(x, 0); K_GOK_S -> gok(x, 1); K_GOK_K -> gok(x, 2); K_BEN_A -> bento(x, 0); K_BEN_B -> bentoB(x); K_BEN_T -> bento(x, 1)
+            K_GOK -> gok(x, 0); K_GOK_S -> gok(x, 1); K_GOK_K -> gok(x, 2); K_BEN_A -> bento(x, 0); K_BEN_B -> bentoB(x); K_BEN_T -> bento(x, 1); K_BEN_H -> bentoH(x)
             GX_HALKA -> xHalka(x); GX_GUNES -> xGunes(x); GX_SAATLIK -> xSaatlik(x); GX_FORMA -> xForma(x)
             G_RENKLI -> gRenkli(x, false); G_YAY -> gRenkli(x, true); G_HALKA -> gHalka(x); G_UFUK -> gUfuk(x); G_KAPSUL -> gKapsul(x); G_SERIT -> gSerit(x); G_KARE -> gKare(x)
             AT_GENIS -> atGenis(x); AT_KARE -> atKare(x); AT_SERIT -> atSerit(x); AT_DIKEY -> atDikey(x); AT_BUYUK -> atBuyuk(x)
@@ -1142,7 +1142,7 @@ object Hava {
         val arcTop = y0 + (hz - y0) * .22f
         val bx = x0 + (x1 - x0) * (.08f + .84f * sk.prog); val by = hz - kotlin.math.sin(Math.PI * sk.prog).toFloat() * (hz - arcTop)
         val vis = (.25f + .75f * clear) * alpha
-        if (sk.day) {
+        if (sk.gray >= .4f) { } else if (sk.day) {
             val gr = 42f * x.u
             cv.drawCircle(x.px(bx), x.py(by), gr, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(x.px(bx), x.py(by), gr, Color.argb((150 * vis).toInt(), 255, 205, 130), Color.argb(0, 255, 205, 130), Shader.TileMode.CLAMP) })
             cv.drawCircle(x.px(bx), x.py(by), (if (full) 12f else 9f) * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(255, 228, 160); this.alpha = (255 * vis).toInt() })
@@ -1156,12 +1156,10 @@ object Hava {
             if (k < .98f) cv.drawCircle(mx + off, my, mr * 1.02f, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT); color = Color.argb(225, 0, 0, 0) })
             cv.restoreToCount(lay)
         }
-        // bulut örtüsü
-        if (sk.gray > .1f) for (i in 0 until 12) {
-            val cx = x0 - 20 + rnd.nextFloat() * (x1 - x0 + 40); val cy = y0 - 10 + rnd.nextFloat() * (hz - y0) * .55f; val cr = 26f + rnd.nextFloat() * 26f
-            cv.drawOval(RectF(x.px(cx - cr * 1.6f), x.py(cy) - cr * .6f * x.u, x.px(cx + cr * 1.6f), x.py(cy) + cr * .6f * x.u), Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = mixC(sk.top, Color.rgb(60, 66, 80), .5f); this.alpha = (110 * sk.gray * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) })
-        }
+        // bulutlar: parçalıda yumuşak tek tek bulutlar, kapalıda tüm göğü saran örtü
+        val wc = x.w?.code ?: 0
+        if (wc == 1 || wc == 2) softClouds(x, x0, y0, x1, hz, alpha, if (wc == 1) 2 else 4)
+        else if (sk.gray >= .3f) overcast(x, x0, y0, x1, hz, sk, alpha)
         if (full) horizon(x, x0, x1, y1, hz, sk, alpha)
         // yağış ve sis
         when (sk.kind) {
@@ -1176,7 +1174,8 @@ object Hava {
         cv.restore()
     }
     private fun horizon(x: X, x0: Float, x1: Float, y1: Float, hz: Float, sk: SkyC, alpha: Float) {
-        val mode = Cfg.int(x.c, "gokUfuk", 4); if (mode == 3) return
+        val mode = Cfg.int(x.c, "gokUfuk", 6); if (mode == 3) return
+        if (mode == 6) { town(x, x0, x1, y1, hz, sk, alpha); return }
         if (mode >= 4) { landmarks(x, x0, x1, y1, hz, sk, alpha, mode == 5); return }
         val col = mixC(sk.bot, Color.rgb(8, 8, 16), .8f); val cv = x.cv
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col; this.alpha = (255 * alpha).toInt() }
@@ -1361,22 +1360,78 @@ object Hava {
         cv.drawRect(X(0f), Y(0f), X(360f), x.py(y1), near)
     }
 
-    /** Gökyüzü penceresi 4x2: saat | gün-tarih, ikon | derece; bilgi hapı; silüet; ufukta sarı-kırmızı çizgi; altta 3 gün. */
+    private fun softClouds(x: X, x0: Float, y0: Float, x1: Float, hz: Float, alpha: Float, n: Int) {
+        val sc = max(.5f, (x1 - x0) / 360f); val h = hz - y0
+        val spots = listOf(floatArrayOf(.66f, .35f, 17f, 1f), floatArrayOf(.27f, .18f, 13f, .85f), floatArrayOf(.92f, .6f, 14f, .9f), floatArrayOf(.11f, .62f, 10f, .7f))
+        for ((ci, sp) in spots.take(n).withIndex()) {
+            val r = java.util.Random(31L + ci); val cx = x0 + (x1 - x0) * sp[0]; val cy = y0 + h * sp[1]; val s = sp[2] * sc; val a = sp[3] * alpha
+            repeat(14) {
+                val bx = cx + (r.nextFloat() * 3.2f - 1.6f) * s
+                val by = cy + (r.nextFloat() * .8f - .6f) * s - (1 - kotlin.math.abs(bx - cx) / (1.8f * s)).coerceAtLeast(0f) * .5f * s
+                val br = (.45f + r.nextFloat() * .35f) * s * 1.5f
+                val px = x.px(bx); val py = x.py(by); val rr = br * x.u
+                x.cv.drawCircle(px, py, rr, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(px, py, rr, intArrayOf(Color.argb((215 * a).toInt(), 255, 255, 255), Color.argb((120 * a).toInt(), 250, 252, 255), Color.argb(0, 255, 255, 255)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP) })
+                if (by > cy - .15f * s) { val sy = py + rr * .35f
+                    x.cv.drawCircle(px, sy, rr * .8f, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(px, sy, rr * .8f, Color.argb((55 * a).toInt(), 150, 165, 195), Color.argb(0, 150, 165, 195), Shader.TileMode.CLAMP) }) }
+            }
+        }
+    }
+    private fun overcast(x: X, x0: Float, y0: Float, x1: Float, hz: Float, sk: SkyC, alpha: Float) {
+        val r = java.util.Random(21); val w = x1 - x0; val h = hz - y0; val sc = max(.5f, w / 360f)
+        val light = mixC(sk.mid, Color.WHITE, .22f); val dark = mixC(sk.top, Color.rgb(56, 62, 76), .45f)
+        for (i in 0 until 14) {
+            val cx = x0 - 30 + r.nextFloat() * (w + 60); val cy = y0 - 10 + r.nextFloat() * h * .85f; val rr = (40f + r.nextFloat() * 40f) * sc
+            x.cv.drawOval(RectF(x.px(cx - rr * 1.5f), x.py(cy - rr * .55f), x.px(cx + rr * 1.5f), x.py(cy + rr * .55f)), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = if (i % 2 == 0) light else dark; this.alpha = ((if (i % 2 == 0) 150 else 110) * alpha).toInt(); maskFilter = BlurMaskFilter(22f * sc * x.u, BlurMaskFilter.Blur.NORMAL) })
+        }
+    }
+    /** Sade kasaba: iki kat tepe, dağınık 6 bina, 2 ev, ağaçlar. */
+    private fun town(x: X, x0: Float, x1: Float, y1: Float, hz: Float, sk: SkyC, alpha: Float) {
+        val cv = x.cv; val sx = (x1 - x0) / 360f; val sy = min(1f, max(.6f, sx))
+        fun X(v: Float) = x.px(x0 + v * sx)
+        fun Y(v: Float) = x.py(hz + v * sy)
+        val A = (255 * alpha).toInt()
+        val near = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(sk.bot, Color.rgb(8, 8, 16), .84f); this.alpha = A }
+        val far = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(mixC(sk.bot, sk.mid, .5f), Color.rgb(10, 10, 20), .35f); this.alpha = A }
+        val mid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(far.color, near.color, .5f); this.alpha = A }
+        fun R(p: Paint, a: Float, b: Float, c: Float, d: Float) = cv.drawRect(X(a), Y(b), X(c), Y(d), p)
+        fun hill(p: Paint, f: (Float) -> Float) { val pa = Path(); pa.moveTo(X(0f), Y(0f)); var v = 0f; while (v <= 360f) { pa.lineTo(X(v), Y(f(v))); v += 3f }; pa.lineTo(X(360f), Y(0f)); pa.close(); cv.drawPath(pa, p) }
+        hill(far) { -18f - 9f * kotlin.math.sin(it / 60f + .5f) - 4f * kotlin.math.sin(it / 23f) }
+        cv.drawRect(X(0f), Y(-34f), X(360f), Y(0f), Paint().apply { color = mixC(sk.bot, Color.WHITE, .12f); this.alpha = (80 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) })
+        hill(mid) { -5f - 8f * kotlin.math.exp(-((it - 70f) / 55f).let { q -> q * q }) - 6f * kotlin.math.exp(-((it - 290f) / 45f).let { q -> q * q }) - 2f * kotlin.math.sin(it / 29f) }
+        val bl = listOf(floatArrayOf(28f, 11f, 22f), floatArrayOf(96f, 9f, 14f), floatArrayOf(150f, 14f, 38f), floatArrayOf(166f, 10f, 26f), floatArrayOf(246f, 12f, 30f), floatArrayOf(318f, 9f, 18f))
+        for (b in bl) R(near, b[0], -b[2], b[0] + b[1], 0f)
+        R(near, 156.6f, -47f, 157.4f, -38f)
+        for (hx in floatArrayOf(60f, 212f)) { R(near, hx, -7f, hx + 11f, 0f); val pa = Path(); pa.moveTo(X(hx - 1.5f), Y(-7f)); pa.lineTo(X(hx + 12.5f), Y(-7f)); pa.lineTo(X(hx + 5.5f), Y(-12.5f)); pa.close(); cv.drawPath(pa, near) }
+        for ((tx, r) in listOf(46f to 5f, 124f to 4f, 230f to 4.5f, 302f to 3.5f)) { cv.drawOval(RectF(X(tx - r), Y(-4f - 2 * r), X(tx + r), Y(-4f)), near); R(near, tx - .5f, -5f, tx + .5f, 0f) }
+        for (px in floatArrayOf(186f, 340f)) { val pa = Path(); pa.moveTo(X(px - 5f), Y(-2f)); pa.lineTo(X(px + 5f), Y(-2f)); pa.lineTo(X(px), Y(-18f)); pa.close(); cv.drawPath(pa, near); R(near, px - .5f, -3f, px + .5f, 0f) }
+        R(near, 0f, -1f, 360f, 0f)
+        if (sk.night > .15f || (x.w?.code ?: 0) >= 51) {
+            val la = max(sk.night, .5f); val r9 = java.util.Random(3)
+            val wp = Paint().apply { color = Color.rgb(255, 210, 140); this.alpha = (220 * la * alpha).toInt() }
+            for (b in bl) { var yy = -b[2] + 3f; while (yy < -3f) { var xx = b[0] + 2f; while (xx < b[0] + b[1] - 2f) { if (r9.nextFloat() < .5f) R(wp, xx, yy, xx + 1.2f, yy + 1.5f); xx += 3f }; yy += 4f } }
+            for (hx in floatArrayOf(60f, 212f)) R(wp, hx + 4f, -5f, hx + 7f, -2f)
+        }
+        cv.drawRect(X(0f), Y(0f), X(360f), x.py(y1), near)
+    }
+
+    /** Gökyüzü penceresi 4x2: konum üstte; saat ve yanında ortalı gün/tarih; ikon | derece; bilgi hapı; silüet; çizgi seçilebilir; altta 3 gün. */
     private fun gokGenis(x: X) {
         scene(x, 0f, 0f, 360f, 190f, 140f, true, max(x.op, .02f))
         val div = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(120, 255, 255, 255); strokeWidth = .8f * x.u }
-        clock(x, 16f, 58f, 46f, 104f, 20f)
-        x.cv.drawLine(x.px(124f), x.py(24f), x.px(124f), x.py(58f), div)
-        t(x, date(x, "EEEE"), 134f, 38f, 14f, x.ink, maxW = 96f, bold = true)
         val lc = WeatherRepo.city(x.c).substringBefore(",").takeIf { Combo.show(x.c, "loc") }
-        t(x, date(x, "d MMMM"), 134f, 56f, 13f, x.sub, maxW = 96f)
-        nowIcon(x, 254f, 40f, 44f, 52f)
-        x.cv.drawLine(x.px(284f), x.py(24f), x.px(284f), x.py(66f), div)
-        temp(x, 292f, 52f, 34f, 64f, 20f)
-        t(x, condG(x).substringBefore(" ·"), 292f, 66f, 9.5f, x.ink, maxW = 64f); t(x, feels(x)?.let { "His $it°" } ?: "", 292f, 78f, 9f, x.sub, maxW = 64f)
-        pill(x, listOfNotNull(lc, note(x).takeIf { it.isNotEmpty() }).joinToString(" · "), 16f, 68f, 230f)
-        if (x.lines) x.cv.drawLine(0f, x.py(141f), x.px(360f), x.py(141f), Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            strokeWidth = 1.6f * x.u; shader = LinearGradient(0f, 0f, x.px(360f), 0f, accA(x), accB(x), Shader.TileMode.CLAMP) })
+        if (lc != null) { x.cv.drawCircle(x.px(19.5f), x.py(17.5f), 2.4f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.2f * x.u; color = Ink.get(x.c, Ink.LOC) ?: x.ink })
+            t(x, lc, 26f, 21f, 11f, Ink.get(x.c, Ink.LOC) ?: x.ink, maxW = 200f) }
+        clock(x, 14f, 74f, 50f, 112f, 34f)
+        x.cv.drawLine(x.px(134f), x.py(38f), x.px(134f), x.py(72f), div)
+        t(x, date(x, "EEEE"), 144f, 53f, 14f, x.ink, maxW = 84f, bold = true)
+        t(x, date(x, "d MMMM"), 144f, 70f, 12.5f, x.sub, maxW = 84f)
+        nowIcon(x, 254f, 44f, 44f, 52f)
+        x.cv.drawLine(x.px(284f), x.py(26f), x.px(284f), x.py(70f), div)
+        temp(x, 292f, 54f, 34f, 64f, 22f)
+        t(x, condG(x).substringBefore(" ·"), 292f, 68f, 9.5f, x.ink, maxW = 64f); t(x, feels(x)?.let { "His $it°" } ?: "", 292f, 80f, 9f, x.sub, maxW = 64f)
+        pill(x, note(x), 16f, 88f, 230f)
+        gsLine(x, Cfg.int(x.c, "gokLine", 0), floatArrayOf(0f, 141f, 360f), floatArrayOf(16f, 80f, 112f), floatArrayOf(24f, 186f, 336f))
         days(x).forEachIndexed { i, d -> val xx = 20f + i * 100f
             x.cv.drawCircle(x.px(xx + 10f), x.py(162f), 18f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(x.px(xx + 10f), x.py(162f), 18f * x.u, Color.argb(46, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP) })
             icon(x, d.code, true, xx + 10f, 161f, 32f, 36f)
@@ -1384,4 +1439,39 @@ object Hava {
             if (i > 0) x.cv.drawLine(x.px(xx - 8f), x.py(150f), x.px(xx - 8f), x.py(172f), div) }
         logo(x, 334f, 160f, 11f)
     }
+    /** Sarı-kırmızı çizgi: pos 0/1/2 → verilen konumlardan biri (x0, y, x1), 3 → yok. */
+    private fun gsLine(x: X, pos: Int, vararg spots: FloatArray) {
+        if (!x.lines || pos !in spots.indices) return
+        val (a, y, b) = spots[pos].let { Triple(it[0], it[1], it[2]) }
+        x.cv.drawLine(x.px(a), x.py(y), x.px(b), x.py(y), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            strokeWidth = (if (b - a > 200) 1.6f else 2.4f) * x.u; strokeCap = Paint.Cap.ROUND; shader = LinearGradient(x.px(a), 0f, x.px(b), 0f, accA(x), accB(x), Shader.TileMode.CLAMP) })
+    }
+    /** Seçilebilir alt yazı. */
+    private fun infoLine(x: X): String { val w = x.w
+        return when (Cfg.int(x.c, "bentoNote", 0)) {
+            1 -> rain(x)?.let { "Yağış ihtimali %$it" }?.let { r -> note(x).takeIf { it.startsWith("Yağmur") || it.startsWith("Kar") || it.startsWith("Fırtına") } ?: r } ?: ""
+            2 -> listOfNotNull(w?.wind?.let { "Rüzgar $it km/s" }, w?.humidity?.let { "Nem %$it" }).joinToString(" · ")
+            3 -> listOfNotNull(w?.uv?.let { "UV $it" }, w?.aqi?.let { "Hava kalitesi $it" }).joinToString(" · ")
+            4 -> listOfNotNull(w?.sunrise?.let { "Doğuş $it" }, w?.sunset?.let { "Batış $it" }).joinToString(" · ")
+            5 -> ""
+            else -> note(x) } }
+    /** Bento yüzen gök: koyu kart, sağ üst köşeden taşan gök kutusu. */
+    private fun bentoH(x: X) {
+        card(x, 0f, 18f, 342f, 190f, 22f)
+        val a = tileA(x)
+        x.cv.drawRoundRect(RectF(x.px(214f), x.py(4f), x.px(360f), x.py(108f)), 20f * x.u, 20f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; this.alpha = (130 * a).toInt(); maskFilter = BlurMaskFilter(7f * x.u, BlurMaskFilter.Blur.NORMAL) })
+        if (Cfg.int(x.c, "bentoSky", 0) == 0) scene(x, 214f, 0f, 360f, 104f, 104f, false, max(a, .9f), 20f) else card(x, 214f, 0f, 360f, 104f, 20f, Color.rgb(36, 36, 42))
+        nowIcon(x, 326f, 30f, 42f, 50f)
+        temp(x, 228f, 50f, 32f, 70f, 16f); t(x, condG(x).substringBefore(" ·"), 228f, 70f, 10.5f, Color.WHITE, maxW = 120f)
+        t(x, extras(x, true, " · ").replace("Yağış ", ""), 228f, 86f, 9.5f, Color.argb(225, 235, 238, 245), maxW = 120f)
+        t(x, loc(x).substringBefore(","), 16f, 50f, 12.5f, Ink.get(x.c, Ink.LOC) ?: x.ink, maxW = 190f, bold = true)
+        t(x, date(x, "EEEE, d MMMM"), 16f, 66f, 10.5f, x.sub, maxW = 190f)
+        clock(x, 12f, 128f, 62f, 196f, 76f)
+        days(x).forEachIndexed { i, d -> val xx = 222f + i * 40f
+            t(x, dn(d), xx, 128f, 9.5f, x.sub, 'c', 36f); icon(x, d.code, true, xx, 148f, 22f, 26f); t(x, "${d.max}°", xx, 174f, 10f, x.ink, 'c', 36f) }
+        logo(x, 150f, 168f, 11f)
+        t(x, infoLine(x), 16f, 176f, 9f, x.sub, maxW = 118f)
+        gsLine(x, Cfg.int(x.c, "gsLinePos", 0), floatArrayOf(16f, 140f, 76f), floatArrayOf(24f, 186f, 318f), floatArrayOf(232f, 103f, 342f))
+    }
+
 }

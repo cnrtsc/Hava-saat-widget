@@ -176,4 +176,5 @@
     <string name="desc_k_bentoa">Saat üstte, göğe göre renkli hava kutusu ve 3 gün</string>
     <string name="desc_k_bentob">Dört kutu: saat, hava, logo ve bilgi</string>
     <string name="desc_k_bentot">4x3: saat, hava, günler, saatlik tahmin ve bilgi</string>
+    <string name="desc_k_bentoh">Koyu kart, köşeden taşan gök kutusu; alt yazı ve çizgi seçilebilir</string>
 </resources>

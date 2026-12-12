@@ -62,6 +62,7 @@ class W_GsUfuk : BaseWidget()
 class W_GsKapsul : BaseWidget()
 class W_GsSerit : BaseWidget()
 class W_GsKare : BaseWidget()
+class W_KBentoH : BaseWidget()
 class W_KBentoT : BaseWidget()
 class W_KBentoB : BaseWidget()
 class W_KBentoA : BaseWidget()
@@ -328,6 +329,7 @@ object Registry {
         Entry(W_KBentoA::class.java, "Bento pano", R.layout.w_k_bentoa, "w", R.drawable.prev_k_bentoa),
         Entry(W_KBentoB::class.java, "Bento sade", R.layout.w_k_bentob, "w", R.drawable.prev_k_bentob),
         Entry(W_KBentoT::class.java, "Bento büyük", R.layout.w_k_bentot, "w", R.drawable.prev_k_bentot),
+        Entry(W_KBentoH::class.java, "Bento yüzen gök", R.layout.w_k_bentoh, "w", R.drawable.prev_k_bentoh),
         Entry(W_GsKare::class.java, "Sarı-kırmızı kare", R.layout.w_gs_kare, "s", R.drawable.prev_gs_kare),
         Entry(W_CZarf::class.java, "Zarf", R.layout.w_card_zarf, "w", R.drawable.prev_czarf),
         Entry(W_CPola::class.java, "Polaroid", R.layout.w_card_pola, "w", R.drawable.prev_cpola),

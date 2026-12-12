@@ -181,13 +181,18 @@ class EditActivity : Activity() {
         }
         row(s, "Zemin")
         chips(s, arrayOf("Dolu", "Yarı saydam", "Saydam"), when (read { Style.opacity(this) }) { 0 -> 2; in 1..80 -> 1; else -> 0 }) { putI("opacity", intArrayOf(100, 55, 0)[it]); putI("ubg", 0) }
-        if (cn in setOf("W_GsKapsul", "W_GsHalka", "W_KSira", "W_KSerit", "W_KKare", "W_KUydu", "W_KBentoA", "W_KBentoB", "W_KBentoT")) {
+        if (cn in setOf("W_GsKapsul", "W_GsHalka", "W_KSira", "W_KSerit", "W_KKare", "W_KUydu", "W_KBentoA", "W_KBentoB", "W_KBentoT", "W_KBentoH")) {
             row(s, "Kutular")
             chips(s, arrayOf("Zeminle aynı", "Dolu", "Yarı saydam", "Yok"), when (intOf("tileOp", -1)) { -1 -> 0; 100 -> 1; 0 -> 3; else -> 2 }) { putI("tileOp", intArrayOf(-1, 100, 55, 0)[it]) }
             chips(s, Hava.TILE_COLORS, intOf("tileCol", 0)) { putI("tileCol", it) }
         }
-        if (cn.startsWith("W_KGok")) { val uv = intArrayOf(4, 5, 0, 2, 3); row(s, "Silüet"); chips(s, arrayOf("Ankara", "İstanbul", "Tepeler", "Deniz", "Yok"), uv.indexOf(intOf("gokUfuk", 4))) { putI("gokUfuk", uv[it]) } }
-        if (cn.startsWith("W_KBento")) {
+        if (cn.startsWith("W_KGok")) { val uv = intArrayOf(6, 4, 5, 0, 2, 3); row(s, "Silüet"); chips(s, arrayOf("Kasaba", "Ankara", "İstanbul", "Tepeler", "Deniz", "Yok"), uv.indexOf(intOf("gokUfuk", 6))) { putI("gokUfuk", uv[it]) }
+            if (cn == "W_KGok") { row(s, "Sarı-kırmızı çizgi"); chips(s, arrayOf("Ufukta", "Saatin altında", "En altta", "Yok"), intOf("gokLine", 0)) { putI("gokLine", it) } } }
+        if (cn == "W_KBentoH") {
+            row(s, "Alt yazı"); chips(s, arrayOf("Gün ışığı", "Yağış", "Rüzgar · nem", "UV · hava kalitesi", "Doğuş · batış", "Yok"), intOf("bentoNote", 0)) { putI("bentoNote", it) }
+            row(s, "Sarı-kırmızı çizgi"); chips(s, arrayOf("Saatin altında", "Kartın altında", "Gök kutusunda", "Yok"), intOf("gsLinePos", 0)) { putI("gsLinePos", it) }
+            row(s, "Gök kutusu"); chips(s, arrayOf("Göğe göre", "Düz"), intOf("bentoSky", 0)) { putI("bentoSky", it) } }
+        if (cn.startsWith("W_KBento") && cn != "W_KBentoH") {
             row(s, "Bilgi kutusu"); chips(s, arrayOf("Gün ışığı", "Rüzgar · nem", "UV · hava kalitesi", "Logo"), intOf("bentoInfo", 0)) { putI("bentoInfo", it) }
             if (cn == "W_KBentoB") { row(s, "Vurgu"); chips(s, arrayOf("Bordo-sarı", "Kutu rengi"), intOf("bentoAcc", 0)) { putI("bentoAcc", it) } }
             else { row(s, "Hava kutusu"); chips(s, arrayOf("Göğe göre", "Düz"), intOf("bentoSky", 0)) { putI("bentoSky", it) } }
@@ -723,7 +728,7 @@ class EditActivity : Activity() {
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {
