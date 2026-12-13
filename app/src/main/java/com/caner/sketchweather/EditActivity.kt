@@ -211,7 +211,7 @@ class EditActivity : Activity() {
         val curF = read { Style.font(this) }
         chips(t, fonts.map { Style.FONT_NAMES[it] }.toTypedArray(), fonts.indexOf(curF)) { putI("font", fonts[it]) }
         row(t, "İkon seti")
-        val sets = listOf("Fluent 3D", "Fluent renkli", "Fluent düz", "Noto", "Tebeşir renkli", "Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
+        val sets = listOf("Fluent 3D", "Google", "Suluboya", "Noto", "Tebeşir renkli", "Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
             .map { n -> Style.SHAPE_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }
         chips(t, sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }.toTypedArray(), sets.indexOf(intOf("iconShape", -1))) { putI("iconShape", sets[it]); putI("iconStyle", 0) }
         row(t, "İkon rengi"); chips(t, Combo.ICON_TONE_NAMES, intOf("iconTone", 0)) { putI("iconTone", it) }
