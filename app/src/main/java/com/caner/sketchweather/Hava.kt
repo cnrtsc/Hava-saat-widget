@@ -1136,8 +1136,8 @@ object Hava {
             val (m0, c0) = keys[i]; val (m1, c1) = keys[i + 1]
             if (n in m0..m1) { val t = (n - m0) / max(1f, (m1 - m0).toFloat()); col = IntArray(3) { mixC(c0[it], c1[it], t) }; break }
         }
-        val code = x.w?.code ?: 0; val g = grayAmt(code)
-        fun gr(c: Int): Int { val l = (Color.red(c) * .3f + Color.green(c) * .59f + Color.blue(c) * .11f).toInt(); val t = mixC(c, Color.rgb(l, l, min(255, l + 10)), g); return if (code in 95..99) mixC(t, Color.BLACK, .25f) else t }
+        val code = x.w?.code ?: 0; val g = grayAmt(code); val dayNow = n in sr..ss
+        fun gr(c: Int): Int { val l = (Color.red(c) * .3f + Color.green(c) * .59f + Color.blue(c) * .11f).toInt(); val t = mixC(c, Color.rgb(l, l, min(255, l + 10)), g); return if (code in 95..99) mixC(t, Color.BLACK, .25f) else if (wKind(code) == 3 && dayNow) mixC(t, Color.rgb(40, 46, 58), .12f) else t }
         val day = n in sr..ss
         val prog = if (day) (n - sr) / max(1f, (ss - sr).toFloat()) else { val len = 1440 - (ss - sr); val since = if (n > ss) n - ss else n + 1440 - ss; since / max(1f, len.toFloat()) }
         val night = when { n < sr - 80 || n > ss + 100 -> 1f; n < sr -> (sr - n) / 80f; n > ss + 30 -> (n - ss - 30) / 70f; else -> 0f }.coerceIn(0f, 1f)
@@ -1155,7 +1155,8 @@ object Hava {
         cv.drawRect(rect, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(sk.top, sk.mid, sk.bot), floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP); this.alpha = A })
         val rnd = java.util.Random(7)
         val clear = (1f - sk.gray * 1.6f).coerceIn(0f, 1f)
-        if (full && sk.night > 0f && sk.kind < 2 && sk.gray < .3f) for (i in 0 until 60) {
+        val wc0 = x.w?.code ?: 0; val cov0 = when { wc0 == 1 -> .3f; wc0 == 2 -> .46f; sk.gray >= .3f -> .93f; else -> 0f }
+        if (full && sk.night > 0f && sk.kind < 2 && sk.gray < .3f) for (i in 0 until (60 * max(0f, 1f - cov0 * 1.8f)).toInt()) {
             val sx = x0 + rnd.nextFloat() * (x1 - x0); val sy = y0 + rnd.nextFloat() * (hz - y0) * .8f; val rr = .4f + rnd.nextFloat() * .8f
             cv.drawCircle(x.px(sx), x.py(sy), rr * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = ((80 + rnd.nextInt(150)) * sk.night * clear * alpha).toInt() })
         }
@@ -1187,7 +1188,10 @@ object Hava {
             3, 5 -> {
                 val n = ((x1 - x0) * (y1 - y0) / 300).toInt()
                 for (i in 0 until n) { val sx = x0 + rnd.nextFloat() * (x1 - x0 + 10); val sy = y0 + rnd.nextFloat() * ((if (full) hz else y1) - y0 - 8f); val l = 10f + rnd.nextFloat() * 8f
-                    cv.drawLine(x.px(sx), x.py(sy), x.px(sx - .18f * l), x.py(sy + l), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(210, 218, 230); this.alpha = ((40 + rnd.nextInt(50)) * alpha).toInt(); strokeWidth = .6f * x.u }) }
+                    val dayR = sk.night < .5f; val light = rnd.nextFloat() < .5f
+                    cv.drawLine(x.px(sx), x.py(sy), x.px(sx - .18f * l), x.py(sy + l), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        if (dayR) { color = if (light) Color.rgb(236, 240, 246) else Color.rgb(96, 108, 126); this.alpha = ((70 + rnd.nextInt(if (light) 70 else 60)) * alpha).toInt(); strokeWidth = .7f * x.u }
+                        else { color = Color.rgb(210, 218, 230); this.alpha = ((40 + rnd.nextInt(50)) * alpha).toInt(); strokeWidth = .6f * x.u } }) }
                 if (full) cv.drawRect(rect.left, x.py(hz - 28f), rect.right, x.py(hz + 2f), Paint().apply { color = Color.rgb(200, 206, 214); this.alpha = (50 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
             4 -> {
                 val yb = if (full) hz + 4f else y1; val area = (x1 - x0) * (yb - y0)
@@ -1198,7 +1202,7 @@ object Hava {
                 for (i in 0 until (area / 1700).toInt()) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (yb - y0)), (1.5f + rnd.nextFloat() * .7f) * x.u, mp)
                 val np = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (165 * alpha).toInt(); maskFilter = BlurMaskFilter(1.6f * x.u, BlurMaskFilter.Blur.NORMAL) }
                 for (i in 0 until max(3, (area / 7000).toInt())) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (yb - y0)), (2.6f + rnd.nextFloat() * 1.4f) * x.u, np) }
-            2 -> for (i in 0 until 4) { val yy = y0 + (y1 - y0) * (.3f + i * .17f)
+            2 -> for (i in 0 until 4) { val yy = y0 + ((if (full) hz else y1) - y0) * (.25f + i * .17f)
                 cv.drawRect(rect.left, x.py(yy), rect.right, x.py(yy + 12f), Paint().apply { color = Color.WHITE; this.alpha = (45 * alpha).toInt(); maskFilter = BlurMaskFilter(6f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
         }
         cv.restore()
@@ -1403,7 +1407,7 @@ object Hava {
         val cal = java.util.Calendar.getInstance(); val seed = cal.get(java.util.Calendar.DAY_OF_YEAR) * 31 + cal.get(java.util.Calendar.YEAR)
         val drift = (System.currentTimeMillis() / 60000L % 100000L) * .004f
         val dayLit = mixC(sk.mid, Color.WHITE, .62f); val dayShade = mixC(sk.mid, Color.rgb(118, 128, 148), .55f)
-        val nightLit = mixC(sk.top, Color.rgb(96, 102, 122), .5f); val nightShade = mixC(sk.top, Color.rgb(10, 12, 20), .35f)
+        val nightLit = mixC(sk.top, Color.rgb(122, 126, 146), .62f); val nightShade = mixC(sk.top, Color.rgb(40, 44, 58), .5f)
         val warm = if (!sk.day || sk.prog > .85f || sk.prog < .12f) .35f else 0f
         val lit = mixC(mixC(dayLit, mixC(sk.bot, Color.WHITE, .35f), warm), nightLit, sk.night); val shade = mixC(dayShade, nightShade, sk.night)
         val px = IntArray(w * h); val scale = 3.2f / w; val asp = (yb - y0) / (x1 - x0)
@@ -1458,11 +1462,11 @@ object Hava {
         hill(far) { -18f - 9f * kotlin.math.sin(it / 60f + .5f) - 4f * kotlin.math.sin(it / 23f) }
         cv.drawRect(X(0f), Y(-34f), X(360f), Y(0f), Paint().apply { color = mixC(sk.bot, Color.WHITE, .12f); this.alpha = (80 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) })
         val midF: (Float) -> Float = { -5f - 8f * kotlin.math.exp(-((it - 70f) / 55f).let { q -> q * q }) - 6f * kotlin.math.exp(-((it - 290f) / 45f).let { q -> q * q }) - 2f * kotlin.math.sin(it / 29f) }
-        hill(mid, midF)
         val snowy = sk.kind == 4
+        if (snowy) mid.color = mixC(mid.color, Color.rgb(222, 228, 238), if (sk.night > .5f) .35f else .55f).let { c -> c }
+        mid.alpha = A
+        hill(mid, midF)
         val sn = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(236, 240, 248); this.alpha = A }
-        if (snowy) { val pa = Path(); var v = 0f; pa.moveTo(X(0f), Y(midF(0f))); while (v <= 360f) { pa.lineTo(X(v), Y(midF(v))); v += 3f }
-            cv.drawPath(pa, Paint(sn).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f * x.u; strokeJoin = Paint.Join.ROUND }) }
         val bl = listOf(floatArrayOf(28f, 11f, 22f), floatArrayOf(96f, 9f, 14f), floatArrayOf(150f, 14f, 38f), floatArrayOf(166f, 10f, 26f), floatArrayOf(246f, 12f, 30f), floatArrayOf(318f, 9f, 18f))
         for (b in bl) R(near, b[0], -b[2], b[0] + b[1], 0f)
         R(near, 156.6f, -47f, 157.4f, -38f)
