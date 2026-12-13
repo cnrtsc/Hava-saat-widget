@@ -1155,7 +1155,7 @@ object Hava {
         cv.drawRect(rect, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(sk.top, sk.mid, sk.bot), floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP); this.alpha = A })
         val rnd = java.util.Random(7)
         val clear = (1f - sk.gray * 1.6f).coerceIn(0f, 1f)
-        if (full && sk.night > 0f) for (i in 0 until 60) {
+        if (full && sk.night > 0f && sk.kind < 2 && sk.gray < .3f) for (i in 0 until 60) {
             val sx = x0 + rnd.nextFloat() * (x1 - x0); val sy = y0 + rnd.nextFloat() * (hz - y0) * .8f; val rr = .4f + rnd.nextFloat() * .8f
             cv.drawCircle(x.px(sx), x.py(sy), rr * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = ((80 + rnd.nextInt(150)) * sk.night * clear * alpha).toInt() })
         }
@@ -1189,11 +1189,15 @@ object Hava {
                 for (i in 0 until n) { val sx = x0 + rnd.nextFloat() * (x1 - x0 + 10); val sy = y0 + rnd.nextFloat() * (y1 - y0); val l = 10f + rnd.nextFloat() * 8f
                     cv.drawLine(x.px(sx), x.py(sy), x.px(sx - .18f * l), x.py(sy + l), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(210, 218, 230); this.alpha = ((40 + rnd.nextInt(50)) * alpha).toInt(); strokeWidth = .6f * x.u }) }
                 if (full) cv.drawRect(rect.left, x.py(hz - 28f), rect.right, x.py(hz + 2f), Paint().apply { color = Color.rgb(200, 206, 214); this.alpha = (50 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
-            4 -> { val far = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-                for (i in 0 until ((x1 - x0) * (y1 - y0) / 500).toInt()) { far.alpha = ((150 + rnd.nextInt(70)) * alpha).toInt()
-                    cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (.6f + rnd.nextFloat() * .4f) * x.u, far) }
-                val near = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (120 * alpha).toInt(); maskFilter = BlurMaskFilter(1.5f * x.u, BlurMaskFilter.Blur.NORMAL) }
-                repeat(((x1 - x0) / 30).toInt()) { cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (1.8f + rnd.nextFloat() * 1.2f) * x.u, near) } }
+            4 -> {
+                val area = (x1 - x0) * (y1 - y0)
+                val fp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+                for (i in 0 until (area / 220).toInt()) { fp.alpha = ((170 + rnd.nextInt(60)) * alpha).toInt()
+                    cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (.8f + rnd.nextFloat() * .5f) * x.u, fp) }
+                val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (215 * alpha).toInt(); maskFilter = BlurMaskFilter(.6f * x.u, BlurMaskFilter.Blur.NORMAL) }
+                for (i in 0 until (area / 900).toInt()) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (1.5f + rnd.nextFloat() * .7f) * x.u, mp)
+                val np = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (165 * alpha).toInt(); maskFilter = BlurMaskFilter(1.6f * x.u, BlurMaskFilter.Blur.NORMAL) }
+                for (i in 0 until max(6, (area / 3000).toInt())) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (2.6f + rnd.nextFloat() * 1.4f) * x.u, np) }
             2 -> for (i in 0 until 4) { val yy = y0 + (y1 - y0) * (.3f + i * .17f)
                 cv.drawRect(rect.left, x.py(yy), rect.right, x.py(yy + 12f), Paint().apply { color = Color.WHITE; this.alpha = (45 * alpha).toInt(); maskFilter = BlurMaskFilter(6f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
         }
@@ -1453,7 +1457,12 @@ object Hava {
         fun hill(p: Paint, f: (Float) -> Float) { val pa = Path(); pa.moveTo(X(0f), Y(0f)); var v = 0f; while (v <= 360f) { pa.lineTo(X(v), Y(f(v))); v += 3f }; pa.lineTo(X(360f), Y(0f)); pa.close(); cv.drawPath(pa, p) }
         hill(far) { -18f - 9f * kotlin.math.sin(it / 60f + .5f) - 4f * kotlin.math.sin(it / 23f) }
         cv.drawRect(X(0f), Y(-34f), X(360f), Y(0f), Paint().apply { color = mixC(sk.bot, Color.WHITE, .12f); this.alpha = (80 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) })
-        hill(mid) { -5f - 8f * kotlin.math.exp(-((it - 70f) / 55f).let { q -> q * q }) - 6f * kotlin.math.exp(-((it - 290f) / 45f).let { q -> q * q }) - 2f * kotlin.math.sin(it / 29f) }
+        val midF: (Float) -> Float = { -5f - 8f * kotlin.math.exp(-((it - 70f) / 55f).let { q -> q * q }) - 6f * kotlin.math.exp(-((it - 290f) / 45f).let { q -> q * q }) - 2f * kotlin.math.sin(it / 29f) }
+        hill(mid, midF)
+        val snowy = sk.kind == 4
+        val sn = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(236, 240, 248); this.alpha = A }
+        if (snowy) { val pa = Path(); var v = 0f; pa.moveTo(X(0f), Y(midF(0f))); while (v <= 360f) { pa.lineTo(X(v), Y(midF(v))); v += 3f }
+            cv.drawPath(pa, Paint(sn).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f * x.u; strokeJoin = Paint.Join.ROUND }) }
         val bl = listOf(floatArrayOf(28f, 11f, 22f), floatArrayOf(96f, 9f, 14f), floatArrayOf(150f, 14f, 38f), floatArrayOf(166f, 10f, 26f), floatArrayOf(246f, 12f, 30f), floatArrayOf(318f, 9f, 18f))
         for (b in bl) R(near, b[0], -b[2], b[0] + b[1], 0f)
         R(near, 156.6f, -47f, 157.4f, -38f)
@@ -1461,6 +1470,13 @@ object Hava {
         for ((tx, r) in listOf(46f to 5f, 124f to 4f, 230f to 4.5f, 302f to 3.5f)) { cv.drawOval(RectF(X(tx - r), Y(-4f - 2 * r), X(tx + r), Y(-4f)), near); R(near, tx - .5f, -5f, tx + .5f, 0f) }
         for (px in floatArrayOf(186f, 340f)) { val pa = Path(); pa.moveTo(X(px - 5f), Y(-2f)); pa.lineTo(X(px + 5f), Y(-2f)); pa.lineTo(X(px), Y(-18f)); pa.close(); cv.drawPath(pa, near); R(near, px - .5f, -3f, px + .5f, 0f) }
         R(near, 0f, -1f, 360f, 0f)
+        if (snowy) {
+            for (b in bl) R(sn, b[0] - .4f, -b[2] - 1.8f, b[0] + b[1] + .4f, -b[2] + .2f)
+            for (hx in floatArrayOf(60f, 212f)) { val pa = Path(); pa.moveTo(X(hx - 1.5f), Y(-7f)); pa.lineTo(X(hx + 5.5f), Y(-12.9f)); pa.lineTo(X(hx + 12.5f), Y(-7f)); pa.lineTo(X(hx + 10f), Y(-8.2f)); pa.lineTo(X(hx + 5.5f), Y(-11f)); pa.lineTo(X(hx + 1f), Y(-8.2f)); pa.close(); cv.drawPath(pa, sn) }
+            for ((tx, r) in listOf(46f to 5f, 124f to 4f, 230f to 4.5f, 302f to 3.5f)) cv.drawArc(RectF(X(tx - r * .95f), Y(-4f - 2 * r - .4f), X(tx + r * .95f), Y(-4f - r * .7f)), 180f, 180f, true, sn)
+            for (px in floatArrayOf(186f, 340f)) { val pa = Path(); pa.moveTo(X(px - 2.4f), Y(-11f)); pa.lineTo(X(px + 2.4f), Y(-11f)); pa.lineTo(X(px), Y(-18.6f)); pa.close(); cv.drawPath(pa, sn) }
+            R(sn, 0f, -1.2f, 360f, .4f)
+        }
         if (sk.night > .15f || (x.w?.code ?: 0) >= 51) {
             val la = max(sk.night, .5f); val r9 = java.util.Random(3)
             val wp = Paint().apply { color = Color.rgb(255, 210, 140); this.alpha = (220 * la * alpha).toInt() }
