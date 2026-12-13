@@ -211,9 +211,11 @@ class EditActivity : Activity() {
         val curF = read { Style.font(this) }
         chips(t, fonts.map { Style.FONT_NAMES[it] }.toTypedArray(), fonts.indexOf(curF)) { putI("font", fonts[it]) }
         row(t, "İkon seti")
-        val sets = listOf("Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
+        val sets = listOf("Fluent 3D", "Fluent renkli", "Fluent düz", "Noto", "Tebeşir renkli", "Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
             .map { n -> Style.SHAPE_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }
         chips(t, sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }.toTypedArray(), sets.indexOf(intOf("iconShape", -1))) { putI("iconShape", sets[it]); putI("iconStyle", 0) }
+        row(t, "İkon rengi"); chips(t, Combo.ICON_TONE_NAMES, intOf("iconTone", 0)) { putI("iconTone", it) }
+        row(t, "Sarı-kırmızı çizgi biçimi"); chips(t, arrayOf("Degrade", "Yan yana", "Alt alta", "Kesikli"), intOf("gsStyle", 0)) { putI("gsStyle", it) }
         val z = section("Boyutlar", null)
         z.addView(Ui.slider(this, { "Saat: %${60 + it * 90 / 100}" }, (intOf("sClock", 100) - 60) * 100 / 90) { putI("sClock", 60 + it * 90 / 100) })
         z.addView(Ui.slider(this, { "Derece: %${50 + it * 150 / 100}" }, (intOf("sTemp", 100) - 50) * 100 / 150) { putI("sTemp", 50 + it * 150 / 100) })
@@ -729,12 +731,13 @@ class EditActivity : Activity() {
         } else s.addView(TextView(this).apply { text = "Bu şeklin kendi stili var; renkleri ve dokusu tasarımın parçası."; setTextColor(Ui.MUTED); textSize = 12f })
         row(s, "İkon efekti", "Tek renk: yazı renginde boyar · Çerçeveli: vurgu renginde kontur.")
         chips(s, Combo.ICON_FX_NAMES, read { Combo.iconFx(this) }) { putI("iconFx", it) }
+        row(s, "İkon rengi"); chips(s, Combo.ICON_TONE_NAMES, read { Cfg.int(this, "iconTone", 0) }) { putI("iconTone", it) }
         hiddenToggleRow(s)
     }
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos", "kapSky", "kapInfo", "kapDays", "kapLine") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos", "kapSky", "kapInfo", "kapDays", "kapLine", "iconTone", "gsStyle") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {

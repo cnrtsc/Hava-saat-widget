@@ -809,7 +809,7 @@ object Hava {
         t(x, loc(x), 184f, 42f, 13.5f, Ink.get(x.c, Ink.LOC) ?: x.ink, 'c', 124f, bold = true)
         clock(x, 184f, 104f, 54f, 124f, 56f, 'c')
         when (Cfg.int(x.c, "kapLine", 0)) {
-            0 -> { rl(x, 140f, 118f, 181f, 118f, YEL, 2.4f); rl(x, 187f, 118f, 228f, 118f, RED, 2.4f) }
+            0 -> if (Cfg.int(x.c, "gsStyle", 0) == 0) { rl(x, 140f, 118f, 181f, 118f, YEL, 2.4f); rl(x, 187f, 118f, 228f, 118f, RED, 2.4f) } else gsLine(x, 0, floatArrayOf(140f, 118f, 228f))
             1 -> gsLine(x, 0, floatArrayOf(140f, 118f, 228f))
             2 -> { rl(x, 120f, 30f, 120f, 160f, YEL, 2.2f); rl(x, 248f, 30f, 248f, 160f, RED, 2.2f) }
         }
@@ -1179,8 +1179,8 @@ object Hava {
         }
         // bulutlar: parçalıda yumuşak tek tek bulutlar, kapalıda tüm göğü saran örtü
         val wc = x.w?.code ?: 0
-        if (wc == 1 || wc == 2) softClouds(x, x0, y0, x1, hz, alpha, if (wc == 1) 2 else 4)
-        else if (sk.gray >= .3f) overcast(x, x0, y0, x1, hz, sk, alpha)
+        val cov = when { wc == 1 -> .3f; wc == 2 -> .46f; sk.gray >= .3f -> .93f; else -> 0f }
+        if (cov > 0f) cloudTex(x, x0, y0, x1, if (full) hz else y1, sk, alpha, cov, if (cov < .5f) 3.2f else 1.5f)
         if (full) horizon(x, x0, x1, y1, hz, sk, alpha)
         // yağış ve sis
         when (sk.kind) {
@@ -1275,7 +1275,7 @@ object Hava {
             2 -> listOf((w?.uv?.toString() ?: "--") to "UV indeksi", (w?.aqi?.toString() ?: "--") to "Hava kalitesi")
             3 -> emptyList()
             else -> listOf((w?.sunrise ?: "--") to "Gün doğumu", (w?.sunset ?: "--") to "Gün batımı") } }
-    private fun gbar(x: X, x0: Float, x1: Float, y: Float) { val m = (x0 + x1) / 2; rl(x, x0, y, m, y, YEL, 2.4f); rl(x, m, y, x1, y, RED, 2.4f) }
+    private fun gbar(x: X, x0: Float, x1: Float, y: Float) { if (x.lines) gsSeg(x, x0, y, x1, 2.4f) }
     /** v=0: 4x2, v=1: 4x3 (altta saatlik ve bilgi kutusu). */
     private fun bento(x: X, v: Int) {
         card(x, 0f, 0f, 360f, 92f, 20f)
@@ -1386,6 +1386,37 @@ object Hava {
         cv.drawRect(X(0f), Y(0f), X(360f), x.py(y1), near)
     }
 
+    private fun hashN(ix: Int, iy: Int, seed: Int): Float { var h = ix * 374761393 + iy * 668265263 + seed * 982451653; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xffff) / 65535f }
+    private fun vnoise(px: Float, py: Float, seed: Int): Float {
+        val ix = kotlin.math.floor(px).toInt(); val iy = kotlin.math.floor(py).toInt(); val fx = px - ix; val fy = py - iy
+        val ux = fx * fx * (3 - 2 * fx); val uy = fy * fy * (3 - 2 * fy)
+        val a = hashN(ix, iy, seed); val b = hashN(ix + 1, iy, seed); val c = hashN(ix, iy + 1, seed); val d = hashN(ix + 1, iy + 1, seed)
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy
+    }
+    /** Doğal bulut dokusu: fbm gürültü, saate göre ışık (gündüz beyaz, gün batımında sıcak, gece soluk). */
+    private fun cloudTex(x: X, x0: Float, y0: Float, x1: Float, yb: Float, sk: SkyC, alpha: Float, cover: Float, sharp: Float) {
+        val w = max(8, ((x1 - x0) * x.u / 4f).toInt()); val h = max(4, ((yb - y0) * x.u / 4f).toInt())
+        val cal = java.util.Calendar.getInstance(); val seed = cal.get(java.util.Calendar.DAY_OF_YEAR) * 31 + cal.get(java.util.Calendar.YEAR)
+        val drift = (System.currentTimeMillis() / 60000L % 100000L) * .004f
+        val dayLit = mixC(sk.mid, Color.WHITE, .62f); val dayShade = mixC(sk.mid, Color.rgb(118, 128, 148), .55f)
+        val nightLit = mixC(sk.top, Color.rgb(96, 102, 122), .5f); val nightShade = mixC(sk.top, Color.rgb(10, 12, 20), .35f)
+        val warm = if (!sk.day || sk.prog > .85f || sk.prog < .12f) .35f else 0f
+        val lit = mixC(mixC(dayLit, mixC(sk.bot, Color.WHITE, .35f), warm), nightLit, sk.night); val shade = mixC(dayShade, nightShade, sk.night)
+        val px = IntArray(w * h); val scale = 3.2f / w; val asp = (yb - y0) / (x1 - x0)
+        for (j in 0 until h) { val fy = j / h.toFloat(); val fade = ((1f - fy) / .3f).coerceIn(0f, 1f)
+            for (i in 0 until w) {
+                var n = 0f; var amp = .5f; var f = 1f; var sum = 0f
+                for (o in 0 until 5) { n += amp * vnoise((i * scale + drift) * f * 2.2f, (j * scale * 1.6f) * f * 2.2f / max(.3f, asp * 2f) , seed + o * 17); sum += amp; amp *= .5f; f *= 2f }
+                n /= sum
+                val m = ((n - (1f - cover)) * sharp).coerceIn(0f, 1f) * fade
+                if (m <= .01f) continue
+                val t = ((n - (1f - cover)) * 2.5f).coerceIn(0f, 1f) * .55f + fy * .35f
+                val col = mixC(lit, shade, t.coerceIn(0f, 1f))
+                px[j * w + i] = Color.argb((m * 235 * alpha).toInt(), Color.red(col), Color.green(col), Color.blue(col))
+            } }
+        val bm = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+        x.cv.drawBitmap(bm, null, RectF(x.px(x0), x.py(y0), x.px(x1), x.py(yb)), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)); bm.recycle()
+    }
     private fun softClouds(x: X, x0: Float, y0: Float, x1: Float, hz: Float, alpha: Float, n: Int) {
         val sk = skyNow(x); val sc = max(.5f, (x1 - x0) / 360f); val h = hz - y0
         val lt = mixC(sk.mid, Color.WHITE, .72f); val dk = mixC(sk.mid, Color.rgb(150, 160, 182), .35f)
@@ -1467,8 +1498,18 @@ object Hava {
     private fun gsLine(x: X, pos: Int, vararg spots: FloatArray) {
         if (!x.lines || pos !in spots.indices) return
         val (a, y, b) = spots[pos].let { Triple(it[0], it[1], it[2]) }
-        x.cv.drawLine(x.px(a), x.py(y), x.px(b), x.py(y), Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            strokeWidth = (if (b - a > 200) 1.6f else 2.4f) * x.u; strokeCap = Paint.Cap.ROUND; shader = LinearGradient(x.px(a), 0f, x.px(b), 0f, accA(x), accB(x), Shader.TileMode.CLAMP) })
+        gsSeg(x, a, y, b, if (b - a > 200) 1.6f else 2.4f)
+    }
+    /** Yatay sarı-kırmızı çizgi; biçim: 0 degrade, 1 yan yana, 2 alt alta, 3 kesikli. */
+    private fun gsSeg(x: X, a: Float, y: Float, b: Float, wd: Float) {
+        val A = accA(x); val B = accB(x)
+        fun p(c: Int, w: Float, cap: Paint.Cap = Paint.Cap.ROUND) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; strokeWidth = w * x.u; strokeCap = cap }
+        when (Cfg.int(x.c, "gsStyle", 0)) {
+            1 -> { val m = (a + b) / 2; x.cv.drawLine(x.px(a), x.py(y), x.px(m - 2f), x.py(y), p(A, wd)); x.cv.drawLine(x.px(m + 2f), x.py(y), x.px(b), x.py(y), p(B, wd)) }
+            2 -> { val w2 = max(1f, wd * .7f); x.cv.drawLine(x.px(a), x.py(y - w2 * .75f), x.px(b), x.py(y - w2 * .75f), p(A, w2)); x.cv.drawLine(x.px(a), x.py(y + w2 * .75f), x.px(b), x.py(y + w2 * .75f), p(B, w2)) }
+            3 -> { var xx = a; var k = 0; val dash = 8f; while (xx < b) { val e = min(b, xx + dash); x.cv.drawLine(x.px(xx), x.py(y), x.px(e), x.py(y), p(if (k % 2 == 0) A else B, wd, Paint.Cap.BUTT)); xx = e + 3f; k++ } }
+            else -> x.cv.drawLine(x.px(a), x.py(y), x.px(b), x.py(y), p(A, wd).apply { shader = LinearGradient(x.px(a), 0f, x.px(b), 0f, A, B, Shader.TileMode.CLAMP) })
+        }
     }
     /** Seçilebilir alt yazı. */
     private fun infoLine(x: X): String { val w = x.w

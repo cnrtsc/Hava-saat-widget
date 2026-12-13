@@ -74,6 +74,20 @@ object Combo {
 
     val ICON_FX_NAMES = arrayOf("Normal", "Tek renk", "Gölgeli", "Parlayan", "Siyah-beyaz", "Soluk", "Çerçeveli")
     fun iconFx(c: Context) = Cfg.int(c, "iconFx", 0).coerceIn(0, ICON_FX_NAMES.size - 1)
+    val ICON_TONE_NAMES = arrayOf("Orijinal", "Pastel", "Mat", "Tek renk", "GS tonu")
+    /** İkonun rengini değiştiren süzgeç (hazır resimli setler dahil hepsinde çalışır). */
+    fun toneFilter(c: Context, tint: Int): android.graphics.ColorFilter? {
+        val m = android.graphics.ColorMatrix()
+        when (Cfg.int(c, "iconTone", 0)) {
+            1 -> { m.setSaturation(.55f); m.postConcat(android.graphics.ColorMatrix(floatArrayOf(.72f, 0f, 0f, 0f, 72f, 0f, .72f, 0f, 0f, 72f, 0f, 0f, .72f, 0f, 72f, 0f, 0f, 0f, 1f, 0f))) }
+            2 -> { m.setSaturation(.4f); m.postConcat(android.graphics.ColorMatrix(floatArrayOf(.9f, 0f, 0f, 0f, 8f, 0f, .9f, 0f, 0f, 8f, 0f, 0f, .9f, 0f, 8f, 0f, 0f, 0f, 1f, 0f))) }
+            3 -> { m.setSaturation(0f); val r = Color.red(tint) / 255f; val g = Color.green(tint) / 255f; val b = Color.blue(tint) / 255f
+                m.postConcat(android.graphics.ColorMatrix(floatArrayOf(r * 1.15f, 0f, 0f, 0f, 20f * r, 0f, g * 1.15f, 0f, 0f, 20f * g, 0f, 0f, b * 1.15f, 0f, 20f * b, 0f, 0f, 0f, 1f, 0f))) }
+            4 -> { m.setSaturation(0f); m.postConcat(android.graphics.ColorMatrix(floatArrayOf(1f, 0f, 0f, 0f, 40f, 0f, .72f, 0f, 0f, 0f, 0f, 0f, .16f, 0f, 0f, 0f, 0f, 0f, 1f, 0f))) }
+            else -> return null
+        }
+        return android.graphics.ColorMatrixColorFilter(m)
+    }
 
     fun icon(c: Context, cv: Canvas, res: Int, cx: Float, cy: Float, size0: Float) = iconRaw(c, cv, res, cx, cy, size0 * Style.iconScaleSafe(c))
     /** Boyut ayarı uygulanmadan, verilen boyutta çizer (yerleşimi ikon boyutuna göre kendisi kuran tasarımlar için). */
@@ -105,6 +119,7 @@ object Combo {
                 4 -> p.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) })
                 5 -> p.alpha = 140
             }
+            if (fx != 1 && fx != 4) toneFilter(c, tint)?.let { p.colorFilter = it }
             cv.drawBitmap(b, null, dst, p)
         } catch (e: Exception) { }
     }
