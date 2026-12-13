@@ -1475,7 +1475,6 @@ object Hava {
             for (hx in floatArrayOf(60f, 212f)) { val pa = Path(); pa.moveTo(X(hx - 1.5f), Y(-7f)); pa.lineTo(X(hx + 5.5f), Y(-12.9f)); pa.lineTo(X(hx + 12.5f), Y(-7f)); pa.lineTo(X(hx + 10f), Y(-8.2f)); pa.lineTo(X(hx + 5.5f), Y(-11f)); pa.lineTo(X(hx + 1f), Y(-8.2f)); pa.close(); cv.drawPath(pa, sn) }
             for ((tx, r) in listOf(46f to 5f, 124f to 4f, 230f to 4.5f, 302f to 3.5f)) cv.drawArc(RectF(X(tx - r * .95f), Y(-4f - 2 * r - .4f), X(tx + r * .95f), Y(-4f - r * .7f)), 180f, 180f, true, sn)
             for (px in floatArrayOf(186f, 340f)) { val pa = Path(); pa.moveTo(X(px - 2.4f), Y(-11f)); pa.lineTo(X(px + 2.4f), Y(-11f)); pa.lineTo(X(px), Y(-18.6f)); pa.close(); cv.drawPath(pa, sn) }
-            R(sn, 0f, -1.2f, 360f, .4f)
         }
         if (sk.night > .15f || (x.w?.code ?: 0) >= 51) {
             val la = max(sk.night, .5f); val r9 = java.util.Random(3)
