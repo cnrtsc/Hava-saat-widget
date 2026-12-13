@@ -1186,18 +1186,18 @@ object Hava {
         when (sk.kind) {
             3, 5 -> {
                 val n = ((x1 - x0) * (y1 - y0) / 300).toInt()
-                for (i in 0 until n) { val sx = x0 + rnd.nextFloat() * (x1 - x0 + 10); val sy = y0 + rnd.nextFloat() * (y1 - y0); val l = 10f + rnd.nextFloat() * 8f
+                for (i in 0 until n) { val sx = x0 + rnd.nextFloat() * (x1 - x0 + 10); val sy = y0 + rnd.nextFloat() * ((if (full) hz else y1) - y0 - 8f); val l = 10f + rnd.nextFloat() * 8f
                     cv.drawLine(x.px(sx), x.py(sy), x.px(sx - .18f * l), x.py(sy + l), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(210, 218, 230); this.alpha = ((40 + rnd.nextInt(50)) * alpha).toInt(); strokeWidth = .6f * x.u }) }
                 if (full) cv.drawRect(rect.left, x.py(hz - 28f), rect.right, x.py(hz + 2f), Paint().apply { color = Color.rgb(200, 206, 214); this.alpha = (50 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
             4 -> {
-                val area = (x1 - x0) * (y1 - y0)
+                val yb = if (full) hz + 4f else y1; val area = (x1 - x0) * (yb - y0)
                 val fp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-                for (i in 0 until (area / 220).toInt()) { fp.alpha = ((170 + rnd.nextInt(60)) * alpha).toInt()
-                    cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (.8f + rnd.nextFloat() * .5f) * x.u, fp) }
+                for (i in 0 until (area / 420).toInt()) { fp.alpha = ((170 + rnd.nextInt(60)) * alpha).toInt()
+                    cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (yb - y0)), (.8f + rnd.nextFloat() * .5f) * x.u, fp) }
                 val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (215 * alpha).toInt(); maskFilter = BlurMaskFilter(.6f * x.u, BlurMaskFilter.Blur.NORMAL) }
-                for (i in 0 until (area / 900).toInt()) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (1.5f + rnd.nextFloat() * .7f) * x.u, mp)
+                for (i in 0 until (area / 1700).toInt()) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (yb - y0)), (1.5f + rnd.nextFloat() * .7f) * x.u, mp)
                 val np = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (165 * alpha).toInt(); maskFilter = BlurMaskFilter(1.6f * x.u, BlurMaskFilter.Blur.NORMAL) }
-                for (i in 0 until max(6, (area / 3000).toInt())) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (2.6f + rnd.nextFloat() * 1.4f) * x.u, np) }
+                for (i in 0 until max(3, (area / 7000).toInt())) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (yb - y0)), (2.6f + rnd.nextFloat() * 1.4f) * x.u, np) }
             2 -> for (i in 0 until 4) { val yy = y0 + (y1 - y0) * (.3f + i * .17f)
                 cv.drawRect(rect.left, x.py(yy), rect.right, x.py(yy + 12f), Paint().apply { color = Color.WHITE; this.alpha = (45 * alpha).toInt(); maskFilter = BlurMaskFilter(6f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
         }
