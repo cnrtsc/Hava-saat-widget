@@ -1121,15 +1121,15 @@ object Hava {
     private class SkyC(val top: Int, val mid: Int, val bot: Int, val day: Boolean, val prog: Float, val night: Float, val kind: Int, val gray: Float)
     private fun skyNow(x: X): SkyC {
         val sr = mins(x.w?.sunrise) ?: 7 * 60; val ss = mins(x.w?.sunset) ?: 17 * 60; val n = nowMin(); val noon = (sr + ss) / 2
-        val NT = intArrayOf(Color.rgb(10, 14, 34), Color.rgb(22, 28, 60), Color.rgb(40, 44, 84))
+        val NT = intArrayOf(Color.rgb(14, 18, 32), Color.rgb(26, 32, 52), Color.rgb(44, 48, 70))
         val keys = listOf(
             sr - 80 to NT,
-            sr to intArrayOf(Color.rgb(52, 62, 120), Color.rgb(150, 120, 160), Color.rgb(250, 170, 120)),
-            sr + 80 to intArrayOf(Color.rgb(64, 128, 210), Color.rgb(120, 170, 230), Color.rgb(185, 215, 240)),
-            noon to intArrayOf(Color.rgb(44, 116, 214), Color.rgb(100, 165, 235), Color.rgb(160, 205, 245)),
-            ss - 80 to intArrayOf(Color.rgb(64, 120, 200), Color.rgb(130, 165, 220), Color.rgb(220, 200, 170)),
-            ss to intArrayOf(Color.rgb(40, 48, 108), Color.rgb(130, 90, 140), Color.rgb(250, 140, 80)),
-            ss + 40 to intArrayOf(Color.rgb(20, 24, 60), Color.rgb(50, 44, 92), Color.rgb(110, 74, 110)),
+            sr to intArrayOf(Color.rgb(60, 70, 104), Color.rgb(128, 120, 140), Color.rgb(206, 164, 138)),
+            sr + 80 to intArrayOf(Color.rgb(78, 118, 170), Color.rgb(128, 162, 198), Color.rgb(182, 202, 220)),
+            noon to intArrayOf(Color.rgb(70, 116, 170), Color.rgb(118, 158, 198), Color.rgb(170, 196, 218)),
+            ss - 80 to intArrayOf(Color.rgb(76, 114, 164), Color.rgb(132, 158, 190), Color.rgb(198, 192, 180)),
+            ss to intArrayOf(Color.rgb(54, 62, 96), Color.rgb(130, 110, 120), Color.rgb(214, 154, 112)),
+            ss + 40 to intArrayOf(Color.rgb(30, 34, 58), Color.rgb(62, 60, 84), Color.rgb(110, 90, 100)),
             ss + 100 to NT)
         var col = NT
         if (n >= keys.first().first && n <= keys.last().first) for (i in 0 until keys.size - 1) {
@@ -1165,8 +1165,8 @@ object Hava {
         val vis = (.25f + .75f * clear) * alpha
         if (sk.gray >= .4f) { } else if (sk.day) {
             val gr = 42f * x.u
-            cv.drawCircle(x.px(bx), x.py(by), gr, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(x.px(bx), x.py(by), gr, Color.argb((150 * vis).toInt(), 255, 205, 130), Color.argb(0, 255, 205, 130), Shader.TileMode.CLAMP) })
-            cv.drawCircle(x.px(bx), x.py(by), (if (full) 12f else 9f) * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(255, 228, 160); this.alpha = (255 * vis).toInt() })
+            cv.drawCircle(x.px(bx), x.py(by), gr, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(x.px(bx), x.py(by), gr, Color.argb((95 * vis).toInt(), 250, 226, 190), Color.argb(0, 250, 226, 190), Shader.TileMode.CLAMP) })
+            cv.drawCircle(x.px(bx), x.py(by), (if (full) 12f else 9f) * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(252, 238, 206); this.alpha = (240 * vis).toInt() })
         } else if (full || sk.night > .5f) {
             val mr = (if (full) 11f else 8f) * x.u; val mx = x.px(bx); val my = x.py(by)
             cv.drawCircle(mx, my, mr * 2.6f, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(mx, my, mr * 2.6f, Color.argb((70 * vis).toInt(), 200, 210, 255), Color.argb(0, 200, 210, 255), Shader.TileMode.CLAMP) })
@@ -1184,11 +1184,16 @@ object Hava {
         if (full) horizon(x, x0, x1, y1, hz, sk, alpha)
         // yağış ve sis
         when (sk.kind) {
-            3, 5 -> { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(230, 236, 245); this.alpha = (90 * alpha).toInt(); strokeWidth = .7f * x.u }
-                for (i in 0 until ((x1 - x0) * (y1 - y0) / 480).toInt()) { val sx = x0 + rnd.nextFloat() * (x1 - x0 + 10); val sy = y0 + rnd.nextFloat() * (y1 - y0); val l = 6f + rnd.nextFloat() * 6f
-                    cv.drawLine(x.px(sx), x.py(sy), x.px(sx - 2f), x.py(sy + l), p) } }
-            4 -> { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (200 * alpha).toInt() }
-                for (i in 0 until ((x1 - x0) * (y1 - y0) / 900).toInt()) cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (.7f + rnd.nextFloat()) * x.u, p) }
+            3, 5 -> {
+                val n = ((x1 - x0) * (y1 - y0) / 300).toInt()
+                for (i in 0 until n) { val sx = x0 + rnd.nextFloat() * (x1 - x0 + 10); val sy = y0 + rnd.nextFloat() * (y1 - y0); val l = 10f + rnd.nextFloat() * 8f
+                    cv.drawLine(x.px(sx), x.py(sy), x.px(sx - .18f * l), x.py(sy + l), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(210, 218, 230); this.alpha = ((40 + rnd.nextInt(50)) * alpha).toInt(); strokeWidth = .6f * x.u }) }
+                if (full) cv.drawRect(rect.left, x.py(hz - 28f), rect.right, x.py(hz + 2f), Paint().apply { color = Color.rgb(200, 206, 214); this.alpha = (50 * alpha).toInt(); maskFilter = BlurMaskFilter(10f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
+            4 -> { val far = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+                for (i in 0 until ((x1 - x0) * (y1 - y0) / 500).toInt()) { far.alpha = ((150 + rnd.nextInt(70)) * alpha).toInt()
+                    cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (.6f + rnd.nextFloat() * .4f) * x.u, far) }
+                val near = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = (120 * alpha).toInt(); maskFilter = BlurMaskFilter(1.5f * x.u, BlurMaskFilter.Blur.NORMAL) }
+                repeat(((x1 - x0) / 30).toInt()) { cv.drawCircle(x.px(x0 + rnd.nextFloat() * (x1 - x0)), x.py(y0 + rnd.nextFloat() * (y1 - y0)), (1.8f + rnd.nextFloat() * 1.2f) * x.u, near) } }
             2 -> for (i in 0 until 4) { val yy = y0 + (y1 - y0) * (.3f + i * .17f)
                 cv.drawRect(rect.left, x.py(yy), rect.right, x.py(yy + 12f), Paint().apply { color = Color.WHITE; this.alpha = (45 * alpha).toInt(); maskFilter = BlurMaskFilter(6f * x.u, BlurMaskFilter.Blur.NORMAL) }) }
         }
@@ -1247,7 +1252,7 @@ object Hava {
         t(x, s, x0 + 10f, y0 + 12.5f, 9.5f, Color.WHITE, 'l', maxW - 20f)
     }
     private fun gok(x: X, v: Int) {
-        val lc = WeatherRepo.city(x.c).substringBefore(",").takeIf { Combo.show(x.c, "loc") } ?: ""
+        val lc = WeatherRepo.city(x.c).takeIf { Combo.show(x.c, "loc") } ?: ""
         val ld = listOf(lc, date(x, "EEEE d MMMM")).filter { it.isNotEmpty() }.joinToString(" · ")
         val locC = Ink.get(x.c, Ink.LOC) ?: x.ink
         when (v) {
@@ -1382,18 +1387,16 @@ object Hava {
     }
 
     private fun softClouds(x: X, x0: Float, y0: Float, x1: Float, hz: Float, alpha: Float, n: Int) {
-        val sc = max(.5f, (x1 - x0) / 360f); val h = hz - y0
-        val spots = listOf(floatArrayOf(.66f, .35f, 17f, 1f), floatArrayOf(.27f, .18f, 13f, .85f), floatArrayOf(.92f, .6f, 14f, .9f), floatArrayOf(.11f, .62f, 10f, .7f))
-        for ((ci, sp) in spots.take(n).withIndex()) {
-            val r = java.util.Random(31L + ci); val cx = x0 + (x1 - x0) * sp[0]; val cy = y0 + h * sp[1]; val s = sp[2] * sc; val a = sp[3] * alpha
-            repeat(14) {
-                val bx = cx + (r.nextFloat() * 3.2f - 1.6f) * s
-                val by = cy + (r.nextFloat() * .8f - .6f) * s - (1 - kotlin.math.abs(bx - cx) / (1.8f * s)).coerceAtLeast(0f) * .5f * s
-                val br = (.45f + r.nextFloat() * .35f) * s * 1.5f
-                val px = x.px(bx); val py = x.py(by); val rr = br * x.u
-                x.cv.drawCircle(px, py, rr, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(px, py, rr, intArrayOf(Color.argb((215 * a).toInt(), 255, 255, 255), Color.argb((120 * a).toInt(), 250, 252, 255), Color.argb(0, 255, 255, 255)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP) })
-                if (by > cy - .15f * s) { val sy = py + rr * .35f
-                    x.cv.drawCircle(px, sy, rr * .8f, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(px, sy, rr * .8f, Color.argb((55 * a).toInt(), 150, 165, 195), Color.argb(0, 150, 165, 195), Shader.TileMode.CLAMP) }) }
+        val sk = skyNow(x); val sc = max(.5f, (x1 - x0) / 360f); val h = hz - y0
+        val lt = mixC(sk.mid, Color.WHITE, .72f); val dk = mixC(sk.mid, Color.rgb(150, 160, 182), .35f)
+        val spots = listOf(floatArrayOf(250f / 360f, 96f / 140f, .9f), floatArrayOf(110f / 360f, 108f / 140f, .8f), floatArrayOf(320f / 360f, 70f / 140f, .6f), floatArrayOf(40f / 360f, 84f / 140f, .5f))
+        val blur = BlurMaskFilter(6f * x.u, BlurMaskFilter.Blur.NORMAL)
+        for (sp in spots.take(n)) {
+            val cx = x0 + (x1 - x0) * sp[0]; val cy = y0 + h * sp[1]; val s = sp[2] * sc; val r = java.util.Random((cx * 10).toLong())
+            repeat(4) {
+                val ox = (r.nextFloat() * 1.2f - .6f) * 50f * s; val w = (40f + r.nextFloat() * 30f) * s; val hh = (8f + r.nextFloat() * 6f) * s
+                x.cv.drawOval(RectF(x.px(cx + ox - w / 2), x.py(cy + 3f * s - hh / 2), x.px(cx + ox + w / 2), x.py(cy + 3f * s + hh / 2)), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = dk; this.alpha = (45 * alpha).toInt(); maskFilter = blur })
+                x.cv.drawOval(RectF(x.px(cx + ox - w / 2), x.py(cy - hh / 2), x.px(cx + ox + w / 2), x.py(cy + hh / 2)), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = lt; this.alpha = (175 * alpha).toInt(); maskFilter = blur })
             }
         }
     }
@@ -1440,7 +1443,7 @@ object Hava {
     private fun gokGenis(x: X) {
         scene(x, 0f, 0f, 360f, 190f, 140f, true, max(x.op, .02f))
         val div = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(120, 255, 255, 255); strokeWidth = .8f * x.u }
-        val lc = WeatherRepo.city(x.c).substringBefore(",").takeIf { Combo.show(x.c, "loc") }
+        val lc = WeatherRepo.city(x.c).takeIf { Combo.show(x.c, "loc") && it.isNotBlank() }
         if (lc != null) { x.cv.drawCircle(x.px(19.5f), x.py(17.5f), 2.4f * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.2f * x.u; color = Ink.get(x.c, Ink.LOC) ?: x.ink })
             t(x, lc, 26f, 21f, 11f, Ink.get(x.c, Ink.LOC) ?: x.ink, maxW = 200f) }
         clock(x, 14f, 74f, 50f, 112f, 34f)
