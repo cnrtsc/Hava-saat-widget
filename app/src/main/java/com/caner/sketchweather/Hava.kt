@@ -1210,7 +1210,8 @@ object Hava {
     private fun horizon(x: X, x0: Float, x1: Float, y1: Float, hz: Float, sk: SkyC, alpha: Float) {
         val mode = Cfg.int(x.c, "gokUfuk", 6); if (mode == 3) return
         if (mode == 6) { town(x, x0, x1, y1, hz, sk, alpha); return }
-        if (mode >= 4) { landmarks(x, x0, x1, y1, hz, sk, alpha, mode == 5); return }
+        if (mode == 5) { istYeni(x, x0, x1, y1, hz, sk, alpha); return }
+        if (mode >= 4) { landmarks(x, x0, x1, y1, hz, sk, alpha, false); return }
         val col = mixC(sk.bot, Color.rgb(8, 8, 16), .8f); val cv = x.cv
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col; this.alpha = (255 * alpha).toInt() }
         when (mode) {
@@ -1558,4 +1559,49 @@ object Hava {
         gsLine(x, Cfg.int(x.c, "gsLinePos", 0), floatArrayOf(16f, 140f, 76f), floatArrayOf(24f, 186f, 318f), floatArrayOf(232f, 103f, 342f))
     }
 
+    /** Sade İstanbul: solda cami, uzakta soluk Boğaz Köprüsü, Galata Kulesi, RAMS Park; düz koyu silüet, küçük sarı ışıklar. */
+    private fun istYeni(x: X, x0: Float, x1: Float, y1: Float, hz: Float, sk: SkyC, alpha: Float) {
+        val cv = x.cv; val sx = (x1 - x0) / 360f; val sy = min(1f, max(.6f, sx))
+        fun X(v: Float) = x.px(x0 + v * sx)
+        fun Y(v: Float) = x.py(hz + v * sy)
+        val A = (255 * alpha).toInt(); val night = sk.night > .5f
+        val near = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(sk.bot, Color.rgb(8, 8, 16), .86f); this.alpha = A }
+        val far = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mixC(mixC(sk.bot, sk.mid, .5f), Color.rgb(10, 10, 20), .3f); this.alpha = A }
+        fun R(p: Paint, a: Float, b: Float, c: Float, d: Float) = cv.drawRect(X(a), Y(b), X(c), Y(d), p)
+        fun poly(p: Paint, vararg v: Float) { val pa = Path(); pa.moveTo(X(v[0]), Y(v[1])); var i = 2; while (i < v.size) { pa.lineTo(X(v[i]), Y(v[i + 1])); i += 2 }; pa.close(); cv.drawPath(pa, p) }
+        fun dome(p: Paint, cx: Float, base: Float, r: Float, hr: Float) = cv.drawArc(RectF(X(cx - r), Y(base - hr), X(cx + r), Y(base + hr)), 180f, 180f, true, p)
+        val lamp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(255, 210, 140); this.alpha = (220 * alpha).toInt() }
+        // uzakta köprü
+        R(far, 104f, -9f, 186f, -8.2f)
+        for (tx in floatArrayOf(122f, 168f)) { R(far, tx - .9f, -30f, tx + .9f, -4f); R(far, tx - 2f, -30f, tx + 2f, -28.8f) }
+        val cp = Paint(far).apply { style = Paint.Style.STROKE; strokeWidth = .45f * x.u }
+        val cb = Path(); cb.moveTo(X(104f), Y(-9f)); cb.lineTo(X(122f), Y(-30f)); cb.quadTo(X(145f), Y(-15f), X(168f), Y(-30f)); cb.lineTo(X(186f), Y(-9f)); cv.drawPath(cb, cp)
+        if (night) { var v = 108f; while (v < 184f) { cv.drawCircle(X(v), Y(-9f), .45f * x.u, lamp); v += 6f } }
+        // alçak kent dokusu
+        val r = java.util.Random(12); var v = 0f; val wins = ArrayList<FloatArray>()
+        while (v < 360f) { val w = floatArrayOf(7f, 9f, 11f, 13f)[r.nextInt(4)]; var h = floatArrayOf(5f, 7f, 9f, 11f, 13f)[r.nextInt(5)]
+            if (v in 236f..334f || v in 104f..186f) h = min(h, 6f)
+            R(near, v, -h, v + w - .6f, 0f); wins.add(floatArrayOf(v, w, h)); v += w + floatArrayOf(0f, 1f, 2f)[r.nextInt(3)] }
+        // cami
+        val cx = 60f; R(near, cx - 22f, -10f, cx + 22f, 0f); for (o in floatArrayOf(-12f, 12f)) dome(near, cx + o, -10f, 6f, 4f)
+        R(near, cx - 10f, -15f, cx + 10f, -10f); dome(near, cx, -15f, 11f, 10f); R(near, cx - .4f, -28f, cx + .4f, -25f)
+        for ((o, hh) in listOf(-30f to 26f, -25f to 29f, -19f to 24f, 19f to 24f, 25f to 29f, 30f to 26f)) { val mx = cx + o
+            R(near, mx - .8f, -hh, mx + .8f, 0f); poly(near, mx - .8f, -hh, mx + .8f, -hh, mx, -hh - 5f); R(near, mx - 1.3f, -hh * .7f - .6f, mx + 1.3f, -hh * .7f) }
+        // Galata
+        val gx = 206f; val gb = -4f
+        poly(near, gx - 5f, gb, gx - 4f, gb - 22f, gx + 4f, gb - 22f, gx + 5f, gb); R(near, gx - 5.4f, gb - 25f, gx + 5.4f, gb - 22f); poly(near, gx - 4.8f, gb - 25f, gx + 4.8f, gb - 25f, gx, gb - 36f); R(near, gx - 8f, gb, gx + 8f, 0f)
+        if (night) for (k in floatArrayOf(-2.5f, 0f, 2.5f)) R(lamp, gx + k - .6f, gb - 20f, gx + k + .6f, gb - 18f)
+        // RAMS Park
+        val s0 = 240f; val s1 = 330f; val st = -22f
+        cv.drawArc(RectF(X(s0), Y(st - 4f), X(s1), Y(st + 6f)), 180f, 180f, true, near)
+        poly(near, s0, st + 1f, s1, st + 1f, s1 - 6f, 0f, s0 + 6f, 0f)
+        for ((k, pair) in listOf(st + 5f to Color.rgb(255, 190, 70), st + 11f to Color.rgb(220, 50, 50)).withIndex()) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pair.second; this.alpha = ((if (night) 230 else 70) * alpha).toInt() }
+            var xx = s0 + 6f + k * 2f; while (xx < s1 - 8f - k * 2f) { R(p, xx, pair.first, xx + 4.5f, pair.first + 2.6f); xx += 6f } }
+        // sağda iki bina
+        for (b in listOf(floatArrayOf(338f, 12f, 22f), floatArrayOf(350f, 10f, 15f))) { R(near, b[0], -b[2], b[0] + b[1], 0f); wins.add(b) }
+        if (night) { val wp = Paint().apply { color = Color.rgb(255, 205, 120); this.alpha = (220 * alpha).toInt() }
+            for (b in wins) { var yy = -b[2] + 2.5f; while (yy < -2f) { var xx = b[0] + 1.5f; while (xx < b[0] + b[1] - 2f) { if (r.nextFloat() < .3f) R(wp, xx, yy, xx + 1.1f, yy + 1.3f); xx += 2.8f }; yy += 3.5f } } }
+        cv.drawRect(X(0f), Y(0f), X(360f), x.py(y1), near)
+    }
 }
