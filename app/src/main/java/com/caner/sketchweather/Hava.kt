@@ -1512,7 +1512,20 @@ object Hava {
             icon(x, d.code, true, xx + 10f, 161f, 32f, 36f)
             t(x, dn(d), xx + 32f, 160f, 11f, x.ink, maxW = 60f, bold = true); t(x, "${d.max}° / ${d.min}°", xx + 32f, 174f, 10.5f, x.sub, maxW = 60f)
             if (i > 0) x.cv.drawLine(x.px(xx - 8f), x.py(150f), x.px(xx - 8f), x.py(172f), div) }
-        logo(x, 334f, 160f, 11f)
+        cornerInfo(x)
+    }
+    /** Günlerin sağındaki köşe: 0 yağış, 1 rüzgar·nem, 2 doğuş·batış, 3 UV·hava kalitesi, 4 logo. */
+    private fun cornerInfo(x: X) {
+        val w = x.w
+        val (a, b) = when (Cfg.int(x.c, "gokCorner", 0)) {
+            1 -> (w?.wind?.let { "$it km/s" } ?: "--") to (w?.humidity?.let { "nem %$it" } ?: "")
+            2 -> (w?.sunrise?.let { "↑ $it" } ?: "--") to (w?.sunset?.let { "↓ $it" } ?: "")
+            3 -> (w?.uv?.let { "UV $it" } ?: "UV --") to (w?.aqi?.let { "HK $it" } ?: "")
+            4 -> { logo(x, 334f, 160f, 11f); return }
+            else -> (rain(x)?.let { "%$it" } ?: "--") to "yağış"
+        }
+        t(x, a, 346f, 160f, 11f, x.ink, 'r', 56f, bold = true)
+        t(x, b, 346f, 174f, 9.5f, x.sub, 'r', 56f)
     }
     /** Sarı-kırmızı çizgi: pos 0/1/2 → verilen konumlardan biri (x0, y, x1), 3 → yok. */
     private fun gsLine(x: X, pos: Int, vararg spots: FloatArray) {
