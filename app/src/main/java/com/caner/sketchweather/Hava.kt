@@ -1155,7 +1155,7 @@ object Hava {
         cv.drawRect(rect, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(sk.top, sk.mid, sk.bot), floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP); this.alpha = A })
         val rnd = java.util.Random(7)
         val clear = (1f - sk.gray * 1.6f).coerceIn(0f, 1f)
-        val wc0 = x.w?.code ?: 0; val cov0 = when { wc0 == 1 -> .46f; wc0 == 2 -> .62f; sk.gray >= .3f -> .93f; else -> 0f }
+        val wc0 = x.w?.code ?: 0; val cov0 = when { wc0 == 1 -> .46f; wc0 == 2 -> .62f; sk.gray >= .3f -> 1.1f; else -> 0f }
         if (full && sk.night > 0f && sk.kind < 2 && sk.gray < .3f) for (i in 0 until (60 * max(0f, 1f - cov0 * 1.8f)).toInt()) {
             val sx = x0 + rnd.nextFloat() * (x1 - x0); val sy = y0 + rnd.nextFloat() * (hz - y0) * .8f; val rr = .4f + rnd.nextFloat() * .8f
             cv.drawCircle(x.px(sx), x.py(sy), rr * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = ((80 + rnd.nextInt(150)) * sk.night * clear * alpha).toInt() })
@@ -1180,8 +1180,8 @@ object Hava {
         }
         // bulutlar: parçalıda yumuşak tek tek bulutlar, kapalıda tüm göğü saran örtü
         val wc = x.w?.code ?: 0
-        val cov = when { wc == 1 -> .46f; wc == 2 -> .62f; sk.gray >= .3f -> .93f; else -> 0f }
-        if (cov > 0f) cloudTex(x, x0, y0, x1, if (full) hz else y1, sk, alpha, cov, if (cov < .5f) 3.2f else 1.5f)
+        val cov = when { wc == 1 -> .46f; wc == 2 -> .62f; sk.gray >= .3f -> 1.1f; else -> 0f }
+        if (cov > 0f) cloudTex(x, x0, y0, x1, if (full) hz else y1, sk, alpha, cov, if (cov < .7f) 3.4f else 3.0f)
         if (full) horizon(x, x0, x1, y1, hz, sk, alpha)
         // yağış ve sis
         when (sk.kind) {
@@ -1407,21 +1407,20 @@ object Hava {
         val w = max(8, ((x1 - x0) * x.u / 4f).toInt()); val h = max(4, ((yb - y0) * x.u / 4f).toInt())
         val cal = java.util.Calendar.getInstance(); val seed = cal.get(java.util.Calendar.DAY_OF_YEAR) * 31 + cal.get(java.util.Calendar.YEAR)
         val drift = (System.currentTimeMillis() / 60000L % 100000L) * .004f
-        val dayLit = mixC(sk.mid, Color.WHITE, .62f); val dayShade = mixC(sk.mid, Color.rgb(118, 128, 148), .55f)
-        val nightLit = mixC(sk.top, Color.rgb(122, 126, 146), .62f); val nightShade = mixC(sk.top, Color.rgb(40, 44, 58), .5f)
-        val warm = if (!sk.day || sk.prog > .85f || sk.prog < .12f) .35f else 0f
-        val lit = mixC(mixC(dayLit, mixC(sk.bot, Color.WHITE, .35f), warm), nightLit, sk.night); val shade = mixC(dayShade, nightShade, sk.night)
+        val heavy = cover >= .7f
+        val dLit = if (heavy) Color.rgb(214, 220, 230) else Color.rgb(250, 251, 253); val dShade = if (heavy) Color.rgb(92, 100, 116) else Color.rgb(150, 160, 178)
+        val lit = mixC(dLit, Color.rgb(112, 118, 140), sk.night); val shade = mixC(dShade, Color.rgb(30, 34, 48), sk.night)
         val px = IntArray(w * h); val scale = 3.2f / w; val asp = (yb - y0) / (x1 - x0)
         for (j in 0 until h) { val fy = j / h.toFloat(); val fade = ((1f - fy) / .3f).coerceIn(0f, 1f)
             for (i in 0 until w) {
                 var n = 0f; var amp = .5f; var f = 1f; var sum = 0f
                 for (o in 0 until 5) { n += amp * vnoise((i * scale + drift) * f * 2.2f, (j * scale * 1.6f) * f * 2.2f / max(.3f, asp * 2f) , seed + o * 17); sum += amp; amp *= .5f; f *= 2f }
                 n /= sum
-                val m = ((n - (1f - cover)) * sharp).coerceIn(0f, 1f) * fade
+                val m = ((n - (1f - cover)) * sharp).coerceIn(0f, 1f) * fade * .95f
                 if (m <= .01f) continue
-                val t = ((n - (1f - cover)) * 2.5f).coerceIn(0f, 1f) * .55f + fy * .35f
-                val col = mixC(lit, shade, t.coerceIn(0f, 1f))
-                px[j * w + i] = Color.argb((m * 235 * alpha).toInt(), Color.red(col), Color.green(col), Color.blue(col))
+                val bri = ((n - .38f) * 2.4f).coerceIn(0f, 1f) * (1f - fy * .25f)
+                val col = mixC(shade, lit, bri)
+                px[j * w + i] = Color.argb((m * 255 * alpha).toInt(), Color.red(col), Color.green(col), Color.blue(col))
             } }
         val bm = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
         x.cv.drawBitmap(bm, null, RectF(x.px(x0), x.py(y0), x.px(x1), x.py(yb)), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)); bm.recycle()
