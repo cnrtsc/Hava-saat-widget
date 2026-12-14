@@ -1155,7 +1155,7 @@ object Hava {
         cv.drawRect(rect, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(sk.top, sk.mid, sk.bot), floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP); this.alpha = A })
         val rnd = java.util.Random(7)
         val clear = (1f - sk.gray * 1.6f).coerceIn(0f, 1f)
-        val wc0 = x.w?.code ?: 0; val cov0 = when { wc0 == 1 -> .3f; wc0 == 2 -> .46f; sk.gray >= .3f -> .93f; else -> 0f }
+        val wc0 = x.w?.code ?: 0; val cov0 = when { wc0 == 1 -> .46f; wc0 == 2 -> .62f; sk.gray >= .3f -> .93f; else -> 0f }
         if (full && sk.night > 0f && sk.kind < 2 && sk.gray < .3f) for (i in 0 until (60 * max(0f, 1f - cov0 * 1.8f)).toInt()) {
             val sx = x0 + rnd.nextFloat() * (x1 - x0); val sy = y0 + rnd.nextFloat() * (hz - y0) * .8f; val rr = .4f + rnd.nextFloat() * .8f
             cv.drawCircle(x.px(sx), x.py(sy), rr * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; this.alpha = ((80 + rnd.nextInt(150)) * sk.night * clear * alpha).toInt() })
@@ -1164,7 +1164,7 @@ object Hava {
         val arcTop = y0 + (hz - y0) * .22f
         val bx = x0 + (x1 - x0) * (.08f + .84f * sk.prog); val by = hz - kotlin.math.sin(Math.PI * sk.prog).toFloat() * (hz - arcTop)
         val vis = (.25f + .75f * clear) * alpha
-        if (sk.gray >= .4f) { } else if (sk.day) {
+        if (true) { /* güneş ve ay arka planda çizilmez (yazıları karıştırıyordu) */ } else if (sk.day) {
             val gr = 42f * x.u
             cv.drawCircle(x.px(bx), x.py(by), gr, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(x.px(bx), x.py(by), gr, Color.argb((95 * vis).toInt(), 250, 226, 190), Color.argb(0, 250, 226, 190), Shader.TileMode.CLAMP) })
             cv.drawCircle(x.px(bx), x.py(by), (if (full) 12f else 9f) * x.u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(252, 238, 206); this.alpha = (240 * vis).toInt() })
@@ -1180,7 +1180,7 @@ object Hava {
         }
         // bulutlar: parçalıda yumuşak tek tek bulutlar, kapalıda tüm göğü saran örtü
         val wc = x.w?.code ?: 0
-        val cov = when { wc == 1 -> .3f; wc == 2 -> .46f; sk.gray >= .3f -> .93f; else -> 0f }
+        val cov = when { wc == 1 -> .46f; wc == 2 -> .62f; sk.gray >= .3f -> .93f; else -> 0f }
         if (cov > 0f) cloudTex(x, x0, y0, x1, if (full) hz else y1, sk, alpha, cov, if (cov < .5f) 3.2f else 1.5f)
         if (full) horizon(x, x0, x1, y1, hz, sk, alpha)
         // yağış ve sis
