@@ -29,7 +29,7 @@ object Origami {
     private fun icon(c: Context, code: Int, day: Boolean): Int {
         val id = Cfg.current()
         val p = WeatherRepo.prefs(c)
-        return Style.iconPref(c, 0, 1, code, day)
+        return if (tone(c, null).paperKind == Paper.CLIP) Style.iconPref(c, 47, 0, code, day) else Style.iconPref(c, 0, 1, code, day)
     }
 
     private class Tone(val bg: Int?, val ink: Int, val sub: Int, val shadow: Boolean, val ruled: Boolean = false, val paperKind: Int = 0)
@@ -133,6 +133,40 @@ object Origami {
         return x + s * 1.15f
     }
 
+    /** Gerçek kağıt fotoğrafı üzerinde referans düzen: ikon | derece·durum·Y/D·hissedilen | konum·saat·tarih, altta 3 gün. */
+    private fun noteCard(c: Context, cv: Canvas, w: Weather?, pr: RectF, t: Tone, tf: android.graphics.Typeface, cf: android.graphics.Typeface, now: Date, city: String, temp: String, desc: String, ic: Int) {
+        val PW = pr.width(); val PH = pr.height()
+        fun X(rx: Float) = pr.left + PW * (.01f + (rx - 125f) / 1405f * .98f)
+        fun Y(ry: Float) = pr.top + PH * (.178f + (ry - 225f) / 575f * .787f)
+        fun F(px: Float) = PH * .787f * px / 575f
+        val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.ink; alpha = 150; strokeWidth = F(2.4f); strokeCap = Paint.Cap.ROUND }
+        cv.drawLine(X(578f), Y(330f), X(580f), Y(600f), ln); cv.drawLine(X(935f), Y(330f), X(940f), Y(600f), ln)
+        cv.drawLine(X(245f), Y(636f), X(1480f), Y(632f), ln)
+        cv.drawLine(X(630f), Y(680f), X(630f), Y(738f), ln); cv.drawLine(X(1057f), Y(680f), X(1057f), Y(738f), ln)
+        Combo.icon(c, cv, ic, X(425f), Y(430f), F(330f))
+        val tInk = Ink.get(c, Ink.TEMP) ?: t.ink
+        cv.drawText(temp, X(640f), Y(415f), txt(cf, F(135f) * Ink.tempScale(c), tInk, t))
+        cv.drawText(desc, X(640f), Y(483f), txt(tf, F(54f), t.ink, t))
+        w?.days?.firstOrNull()?.let { cv.drawText("Y ${it.max}°  D ${it.min}°", X(640f), Y(542f), txt(tf, F(50f), t.ink, t)) }
+        w?.feels?.let { cv.drawText("Hissedilen $it°", X(640f), Y(598f), txt(tf, F(44f), t.sub, t)) }
+        val right = X(1455f)
+        val cp = txt(tf, F(54f), Ink.get(c, Ink.LOC) ?: t.ink, t, Paint.Align.RIGHT)
+        val cw = cp.measureText(city).coerceAtMost(right - X(960f))
+        if (cp.measureText(city) > cw) cp.textSize *= cw / cp.measureText(city)
+        pin(c, cv, right - cw - F(48f), Y(355f), F(44f))
+        cv.drawText(city, right, Y(355f), cp)
+        Ink.time(c, cv, SimpleDateFormat("HH:mm", tr).format(now), X(1452f), Y(515f), Lock.clockPaint(c, F(190f), t.ink, Combo.Look(0, t.ink, t.sub, t.ink, t.shadow, 0)).apply { textAlign = Paint.Align.RIGHT })
+        cv.drawText(SimpleDateFormat("EEEE, d MMMM", tr).format(now), X(1445f), Y(590f), txt(tf, F(52f), t.ink, t, Paint.Align.RIGHT))
+        for (i in 0 until 3) {
+            val d = w?.days?.getOrNull(i + 1) ?: continue
+            val bx = floatArrayOf(255f, 675f, 1095f)[i]
+            val name = LocalDate.parse(d.date).dayOfWeek.getDisplayName(TextStyle.SHORT, tr)
+            cv.drawText(name, X(bx), Y(725f), txt(tf, F(54f), t.ink, t).apply { isFakeBoldText = true })
+            Combo.icon(c, cv, icon(c, d.code, true), X(bx + 150f), Y(708f), F(110f))
+            cv.drawText("${d.max}° ${d.min}°", X(bx + 215f), Y(725f), txt(tf, F(52f), t.ink, t))
+        }
+    }
+
     fun render(c: Context, w: Weather?, wdp: Int, hdp: Int, kind: Int): Bitmap {
         val k = 2.5f
         val W = (wdp.coerceIn(80, 560) * k).toInt()
@@ -147,7 +181,8 @@ object Origami {
                 SQUARE, DIAG -> { val s = min(Wf, Hf); RectF((Wf - s) / 2 + 6f, (Hf - s) / 2 + 6f, (Wf + s) / 2 - 6f, (Hf + s) / 2 - 6f) }
                 else -> RectF(6f, 6f, Wf - 6f, Hf - 6f)
             }
-            Paper.draw(t.paperKind, cv, r, 23 + kind, Style.opacity(c) / 100f)
+            if (t.paperKind == Paper.CLIP && kind == CARD) Paper.real(c, cv, RectF(4f, 2f, Wf - 8f, Hf - 10f), Style.opacity(c) / 100f)
+            else Paper.draw(t.paperKind, cv, r, 23 + kind, Style.opacity(c) / 100f)
         }
         val font = Style.font(c)
         val tf = Style.textTypeface(c, font)
@@ -158,6 +193,7 @@ object Origami {
         val desc = if (w != null) WeatherRepo.label(w.code) else "Yükleniyor…"
         val ic = if (w != null) icon(c, w.code, w.isDay) else R.drawable.i_a02_cloud
         val pad = 8f
+        if (kind == CARD && t.paperKind == Paper.CLIP) { noteCard(c, cv, w, RectF(4f, 2f, Wf - 8f, Hf - 10f), t, tf, cf, now, city, temp, desc, ic); return b }
         when (kind) {
             CARD -> {
                 card(cv, RectF(pad, pad, Wf - pad, Hf - pad), Hf * .15f, t, 41)

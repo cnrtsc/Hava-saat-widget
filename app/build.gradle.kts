@@ -17,8 +17,8 @@ android {
         applicationId = "com.caner.sketchweather"
         minSdk = 26
         targetSdk = 34
-        versionCode = 56
-        versionName = "56.0"
+        versionCode = 57
+        versionName = "57.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

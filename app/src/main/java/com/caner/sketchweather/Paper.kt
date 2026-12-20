@@ -148,6 +148,17 @@ object Paper {
         tape(cv, inset.right - s * .08f, inset.top + s * .01f, s * .32f, s * .1f, 32f, Color.rgb(120, 190, 220))
     }
 
+    private var realBm: android.graphics.Bitmap? = null
+    /** Gerçek kağıt fotoğrafı (bant + mandal dahil), altında yumuşak gölge. */
+    fun real(c: android.content.Context, cv: Canvas, r: RectF, a: Float = 1f) {
+        val bm = realBm ?: android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.pp_real, android.graphics.BitmapFactory.Options().apply { inScaled = false }).also { realBm = it }
+        val s = min(r.width(), r.height())
+        val sh = bm.extractAlpha()
+        val sp = Paint(Paint.FILTER_BITMAP_FLAG).apply { color = Color.BLACK; alpha = (120 * a).toInt(); maskFilter = android.graphics.BlurMaskFilter(s * .03f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+        cv.drawBitmap(sh, null, RectF(r.left + s * .01f, r.top + s * .025f, r.right + s * .01f, r.bottom + s * .025f), sp)
+        cv.drawBitmap(bm, null, r, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { alpha = (255 * a).toInt() })
+    }
+
     fun draw(kind: Int, cv: Canvas, r: RectF, seed: Int, a: Float) {
         when (kind) {
             TORN -> torn(cv, r, seed, a)
