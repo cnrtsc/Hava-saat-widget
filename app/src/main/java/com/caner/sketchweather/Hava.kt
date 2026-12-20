@@ -34,6 +34,7 @@ object Hava {
     const val GX_HALKA = 32; const val GX_GUNES = 33; const val GX_SAATLIK = 34; const val GX_FORMA = 35
     const val K_SIRA = 36; const val K_SERIT = 37; const val K_KARE = 38; const val K_UYDU = 39
     const val K_GOK = 40; const val K_GOK_S = 41; const val K_GOK_K = 42; const val K_BEN_A = 43; const val K_BEN_B = 44; const val K_BEN_T = 45; const val K_BEN_H = 46
+    const val N_BIG = 47; const val N_SAAT2 = 48; const val N_GUN3 = 49; const val N_SAAT = 50; const val N_DERECE = 51; const val N_YAGIS = 52; const val N_YARIN = 53; const val N_RUZGAR = 54
     private const val SH_METEO = 38
     const val AT_GENIS = 20; const val AT_KARE = 21; const val AT_SERIT = 22; const val AT_DIKEY = 23; const val AT_BUYUK = 24
     private const val SH_REAL = 22; private const val SH_BOLD = 32; private const val SH_BADGE = 33; private const val SH_GLOSS = 34; private const val SH_LINE = 35
@@ -60,17 +61,17 @@ object Hava {
         val W = Wi.toFloat(); val H = Hi.toFloat()
         val (bw, bh) = when (form) {
             KARE, CER_KARE -> 170f to 170f; DIKEY -> 170f to 250f; CER_DIKEY -> 170f to 270f; SERIT, CER_INCE, CER_HAP -> 360f to 90f
-            PANO, AT_BUYUK -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; AT_KARE, G_KARE, K_KARE -> 170f to 170f; AT_SERIT, G_SERIT, K_SERIT -> 360f to 90f; AT_DIKEY -> 170f to 260f; K_UYDU -> 256f to 228f; K_GOK_S -> 360f to 90f; K_GOK_K -> 170f to 170f; K_BEN_T -> 360f to 280f
+            PANO, AT_BUYUK -> 360f to 360f; INCE -> 360f to 60f; CER_GENIS -> 360f to 280f; AT_KARE, G_KARE, K_KARE -> 170f to 170f; AT_SERIT, G_SERIT, K_SERIT -> 360f to 90f; AT_DIKEY -> 170f to 260f; K_UYDU -> 256f to 228f; N_BIG -> 360f to 190f; N_SAAT2, N_GUN3 -> 180f to 90f; in N_SAAT..N_RUZGAR -> 90f to 90f; K_GOK_S -> 360f to 90f; K_GOK_K -> 170f to 170f; K_BEN_T -> 360f to 280f
             else -> 360f to 190f
         }
-        val u = min(W / bw, H / bh); val uni = form == K_UYDU
+        val u = min(W / bw, H / bh); val uni = form == K_UYDU || form in N_BIG..N_RUZGAR
         val sx = if (uni) u else W / bw; val sy = if (uni) u else H / bh
         val op = Style.opacity(c) / 100f
         val th = when (Cfg.int(c, "hvTheme", -1)) { 0 -> DARK; 1 -> WHITE; 2 -> BORDO; else -> when (form) { UFUK, DIKEY, KATLANIR -> BORDO; KOSE, KARE -> LIGHT; CER_BEYAZ, CER_KARE, CER_GENIS, K_SIRA, K_SERIT, K_KARE -> WHITE; else -> DARK } }
         val rad = if (form == CER_HAP || form == G_SERIT) H / 2 else min((if (isAt(form)) 26 else 22) * u, H / 2)
         val clip = Path().apply { addRoundRect(RectF(0f, 0f, W, H), rad, rad, Path.Direction.CW) }
         if (op > .02f && isAt(form)) { cv.save(); cv.clipPath(clip); Decor.atmos(cv, RectF(0f, 0f, W, H), w, (op * 255).toInt()); cv.restore() }
-        else if (op > .02f && form != AKORDIYON && form != KATLANIR && !uni && form !in K_GOK..K_BEN_H) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
+        else if (op > .02f && form != AKORDIYON && form != KATLANIR && !uni && form !in K_GOK..K_BEN_H && form !in N_BIG..N_RUZGAR) cv.drawPath(clip, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = th.bg; alpha = (op * 255).toInt() })
         Ink.setBg(if (op >= .5f && !isAt(form)) th.bg else null)
         val ink = Ink.get(c, Ink.TEXT) ?: Style.textColor(c) ?: th.ink
         val sub = Ink.get(c, Ink.SUB) ?: if (isAt(form)) Color.argb(200, 255, 255, 255) else th.sub
@@ -85,7 +86,7 @@ object Hava {
         val boldTf = if (customText || at) textTf else c.resources.getFont(R.font.f_outfitb_c)
         val x = X(c, w, cv, sx, sy, u, op, th, ink, sub, Ink.get(c, Ink.TEMP) ?: ink, clockTf, tempTf, textTf, boldTf, customText,
             op < .45f || form in K_GOK..K_GOK_K, Style.iconScale(c), GS.lineStyle(c) != 4,
-            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE, K_SIRA, K_SERIT, K_KARE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA, K_UYDU -> SH_GLOSS; in K_GOK..K_BEN_H -> SH_METEO; else -> SH_REAL })
+            when (form) { CER_BEYAZ, CER_KARE, CER_GENIS, CER_INCE, K_SIRA, K_SERIT, K_KARE -> SH_BOLD; CER_HAP -> SH_BADGE; in AT_GENIS..AT_BUYUK, in G_RENKLI..G_KARE, in GX_HALKA..GX_FORMA, K_UYDU -> SH_GLOSS; in K_GOK..K_BEN_H -> SH_METEO; in N_BIG..N_RUZGAR -> 45; else -> SH_REAL })
         cv.save(); cv.clipPath(clip)
         if (uni) cv.translate((W - bw * u) / 2, (H - bh * u) / 2)
         when (form) {
@@ -95,6 +96,7 @@ object Hava {
             CER_GENIS -> cGenis(x); CER_KART -> cKart(x)
             K_SIRA -> kSira(x); K_SERIT -> kSerit(x); K_KARE -> kKare(x); K_UYDU -> kUydu(x)
             K_GOK -> gok(x, 0); K_GOK_S -> gok(x, 1); K_GOK_K -> gok(x, 2); K_BEN_A -> bento(x, 0); K_BEN_B -> bentoB(x); K_BEN_T -> bento(x, 1); K_BEN_H -> bentoH(x)
+            in N_BIG..N_RUZGAR -> noteW(x, form)
             GX_HALKA -> xHalka(x); GX_GUNES -> xGunes(x); GX_SAATLIK -> xSaatlik(x); GX_FORMA -> xForma(x)
             G_RENKLI -> gRenkli(x, false); G_YAY -> gRenkli(x, true); G_HALKA -> gHalka(x); G_UFUK -> gUfuk(x); G_KAPSUL -> gKapsul(x); G_SERIT -> gSerit(x); G_KARE -> gKare(x)
             AT_GENIS -> atGenis(x); AT_KARE -> atKare(x); AT_SERIT -> atSerit(x); AT_DIKEY -> atDikey(x); AT_BUYUK -> atBuyuk(x)
@@ -1588,4 +1590,86 @@ object Hava {
         t(x, "RAMS PARK", x0 + 293f * sx, hz - 1.2f * sy, 7.6f * min(1f, max(.75f, sx)), Color.WHITE, 'c', 70f, bold = true)
     }
 
+
+    /* ================= Not kağıtları: defter, kareli, fiş kartı, yırtık sayfa; bant / ataç / raptiye ================= */
+    private fun qpx(x: X, v: Float) = v * x.sx
+    private fun qpy(x: X, v: Float) = v * x.sy
+    private val noteBm = HashMap<Int, Bitmap>()
+    private fun nbm(c: android.content.Context, id: Int) = noteBm.getOrPut(id) { resBm(c, id) }
+    private val tfCache = HashMap<Int, Typeface>()
+    private fun ntf(c: android.content.Context, id: Int) = tfCache.getOrPut(id) { try { c.resources.getFont(id) } catch (e: Exception) { Typeface.DEFAULT } }
+    private fun nt(x: X, s: String, xd: Float, yd: Float, size: Float, col: Int, a: Char = 'l', hand: Boolean = false, maxW: Float = 0f) {
+        if (s.isEmpty()) return
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = ntf(x.c, if (hand) R.font.f_hand_c else R.font.f_patrick_c); textSize = size * x.u; color = col; textAlign = al(a) }
+        if (maxW > 0) { val m = p.measureText(s); val mx = maxW * x.u; if (m > mx) p.textSize *= mx / m }
+        x.cv.drawText(s, qpx(x, xd), qpy(x, yd), p)
+    }
+    private val NOTE_CLS = mapOf("W_NotBuyuk" to N_BIG, "W_NotSaat2" to N_SAAT2, "W_NotGun3" to N_GUN3, "W_NotSaat" to N_SAAT, "W_NotDerece" to N_DERECE, "W_NotYagis" to N_YAGIS, "W_NotYarin" to N_YARIN, "W_NotRuzgar" to N_RUZGAR)
+    private fun paperDef(f: Int) = when (f) { N_DERECE, N_GUN3 -> 1; N_YAGIS, N_RUZGAR -> 2; N_YARIN -> 3; else -> 0 }
+    private fun attDef(f: Int) = when (f) { N_SAAT, N_RUZGAR -> 1; N_YAGIS -> 2; N_GUN3 -> 3; else -> 0 }
+    fun notePaperDef(cn: String) = paperDef(NOTE_CLS[cn] ?: N_BIG)
+    fun noteAttDef(cn: String) = attDef(NOTE_CLS[cn] ?: N_BIG)
+    private fun noteW(x: X, form: Int) {
+        val c = x.c
+        val (bw, bh) = when (form) { N_BIG -> 360f to 190f; N_SAAT2, N_GUN3 -> 180f to 90f; else -> 90f to 90f }
+        val paper = Cfg.int(c, "notePaper", paperDef(form)); val att = Cfg.int(c, "noteAtt", attDef(form))
+        val tilt = if (Cfg.int(c, "noteTilt", 0) == 1) 0f else when (form) { N_BIG -> -1f; N_SAAT2 -> -1f; N_GUN3 -> 1f; N_SAAT -> -2f; N_DERECE -> 2f; N_YAGIS -> -1.5f; N_YARIN -> 2.5f; else -> 1.5f }
+        val sz = when (form) { N_BIG -> "b"; N_SAAT2, N_GUN3 -> "w"; else -> "s" }
+        val pid = when ("${arrayOf("defter", "kareli", "fis", "yirtik")[paper.coerceIn(0, 3)]}_$sz") {
+            "defter_s" -> R.drawable.np_defter_s; "defter_w" -> R.drawable.np_defter_w; "defter_b" -> R.drawable.np_defter_b
+            "kareli_s" -> R.drawable.np_kareli_s; "kareli_w" -> R.drawable.np_kareli_w; "kareli_b" -> R.drawable.np_kareli_b
+            "fis_s" -> R.drawable.np_fis_s; "fis_w" -> R.drawable.np_fis_w; "fis_b" -> R.drawable.np_fis_b
+            "yirtik_s" -> R.drawable.np_yirtik_s; "yirtik_w" -> R.drawable.np_yirtik_w; else -> R.drawable.np_yirtik_b }
+        val px0 = 5f; val py0 = 9f; val pw = bw - 10f; val ph = bh - 15f
+        val ink = if (paper == 1) Color.rgb(40, 38, 46) else Color.rgb(34, 58, 128); val sub = if (paper == 1) Color.rgb(96, 92, 104) else Color.rgb(84, 100, 150)
+        val cv = x.cv; val rect = RectF(qpx(x, px0), qpy(x, py0), qpx(x, px0 + pw), qpy(x, py0 + ph))
+        cv.save(); cv.rotate(tilt, rect.centerX(), rect.centerY())
+        // gölge: geniş yumuşak + ince temas
+        cv.drawRect(RectF(rect.left + 1.5f * x.u, rect.top + 5f * x.u, rect.right + 1f * x.u, rect.bottom + 5f * x.u), Paint().apply { color = Color.BLACK; alpha = 95; maskFilter = BlurMaskFilter(8f * x.u, BlurMaskFilter.Blur.NORMAL) })
+        cv.drawRect(RectF(rect.left, rect.top + 1f * x.u, rect.right, rect.bottom + 1f * x.u), Paint().apply { color = Color.BLACK; alpha = 70; maskFilter = BlurMaskFilter(1.3f * x.u, BlurMaskFilter.Blur.NORMAL) })
+        cv.drawBitmap(nbm(c, pid), null, rect, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        // içerik (kağıt koordinatları: X = px0 + .., Y = py0 + ..)
+        fun qx(v: Float) = px0 + v
+        fun qy(v: Float) = py0 + v
+        val lm = if (paper == 0 || paper == 3) 30f else 12f      // defter kenar çizgisi
+        val lc = WeatherRepo.city(c).takeIf { Combo.show(c, "loc") } ?: ""
+        val tm = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(c)) "HH:mm" else "h:mm", tr).format(java.util.Date())
+        val w = x.w
+        when (form) {
+            N_BIG -> {
+                nt(x, lc, qx(lm + 2f), qy(24f), 12f, sub, maxW = 150f)
+                nt(x, tm, qx(lm), qy(86f), 56f, ink, hand = true, maxW = 160f)
+                nt(x, date(x, "EEEE"), qx(196f), qy(54f), 17f, ink, maxW = 90f); nt(x, date(x, "d MMMM"), qx(196f), qy(74f), 14f, sub, maxW = 90f)
+                nowIcon(x, qx(312f), qy(42f), 50f, 58f)
+                nt(x, w?.let { "${it.temp}°" } ?: "--", qx(312f), qy(102f), 28f, ink, 'c', hand = true); nt(x, condG(x).substringBefore(" ·"), qx(312f), qy(116f), 11f, sub, 'c', maxW = 70f)
+                x.cv.drawLine(qpx(x, qx(lm)), qpy(x, qy(124f)), qpx(x, qx(pw - 12f)), qpy(x, qy(123f)), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sub; alpha = 110; strokeWidth = .8f * x.u })
+                days(x).forEachIndexed { i, d -> val xx = qx(lm + 6f + i * ((pw - lm - 20f) / 3f))
+                    icon(x, d.code, true, xx + 14f, qy(146f), 28f, 32f); nt(x, dn(d), xx + 32f, qy(144f), 13f, ink); nt(x, "${d.max}° / ${d.min}°", xx + 32f, qy(159f), 11f, sub) }
+            }
+            N_SAAT2 -> { nt(x, tm, qx(lm), qy(50f), 34f, ink, hand = true, maxW = 90f); nt(x, date(x, "EEEE"), qx(pw - 8f), qy(32f), 12f, ink, 'r', maxW = 52f); nt(x, date(x, "d MMMM"), qx(pw - 8f), qy(50f), 11f, sub, 'r', maxW = 52f) }
+            N_GUN3 -> days(x).forEachIndexed { i, d -> val cx = qx(lm + (pw - lm - 8f) * (i + .5f) / 3f)
+                nt(x, dn(d), cx, qy(17f), 11f, ink, 'c'); icon(x, d.code, true, cx, qy(37f), 24f, 28f); nt(x, "${d.max}°/${d.min}°", cx, qy(66f), 10f, sub, 'c') }
+            else -> {
+                val cx = qx(if (paper == 0 || paper == 3) 50f else 40f)
+                when (form) {
+                    N_SAAT -> { nt(x, tm.substringBefore(":"), cx, qy(33f), 26f, ink, 'c', true); nt(x, tm.substringAfter(":"), cx, qy(62f), 26f, ink, 'c', true) }
+                    N_DERECE -> { nowIcon(x, cx, qy(24f), 30f, 34f); nt(x, w?.let { "${it.temp}°" } ?: "--", cx, qy(65f), 22f, ink, 'c', true) }
+                    N_YAGIS -> { nt(x, "yağış", cx, qy(14f), 9.5f, sub, 'c'); nowIcon(x, cx, qy(35f), 24f, 28f); nt(x, rain(x)?.let { "%$it" } ?: "--", cx, qy(66f), 17f, ink, 'c', true) }
+                    N_YARIN -> { val d = w?.days?.getOrNull(1); nt(x, "yarın", cx, qy(20f), 11f, ink, 'c'); if (d != null) { icon(x, d.code, true, cx, qy(37f), 24f, 28f); nt(x, "${d.max}° / ${d.min}°", cx, qy(66f), 11f, ink, 'c') } }
+                    else -> { nt(x, "rüzgar · nem", cx, qy(14f), 9f, sub, 'c', maxW = 62f); nt(x, w?.wind?.let { "$it km/s" } ?: "--", cx, qy(42f), 14f, ink, 'c'); nt(x, w?.humidity?.let { "nem %$it" } ?: "", cx, qy(62f), 12f, ink, 'c') }
+                }
+            }
+        }
+        // tutturan
+        val ap = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+        fun put(id: Int, cxd: Float, cyd: Float, wd: Float, rot: Float = 0f) { val b = nbm(c, id); val hd = wd * b.height / b.width
+            cv.save(); cv.rotate(rot, qpx(x, cxd), qpy(x, cyd)); cv.drawBitmap(b, null, RectF(qpx(x, cxd - wd / 2), qpy(x, cyd - hd / 2), qpx(x, cxd + wd / 2), qpy(x, cyd + hd / 2)), ap); cv.restore() }
+        when (att) {
+            0 -> put(R.drawable.na_tape, px0 + pw / 2, py0 + 1f, min(46f, pw * .4f), -3f)
+            1 -> put(R.drawable.na_clip, px0 + pw * .78f, py0 + 7f, 11f)
+            2 -> put(R.drawable.na_pin, px0 + pw / 2, py0 + 3f, 16f)
+            3 -> { put(R.drawable.na_tape_s, px0 + 6f, py0 + 3f, 26f, -38f); put(R.drawable.na_tape_s, px0 + pw - 6f, py0 + 3f, 26f, 38f) }
+        }
+        cv.restore()
+    }
 }

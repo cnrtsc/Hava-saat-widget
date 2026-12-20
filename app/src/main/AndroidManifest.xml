@@ -664,6 +664,38 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_k_bentoh" />
         </receiver>
+        <receiver android:name=".W_NotBuyuk" android:exported="true" android:label="Not · Büyük">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_buyuk" />
+        </receiver>
+        <receiver android:name=".W_NotSaat2" android:exported="true" android:label="Not · Saat tarih">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_saat2" />
+        </receiver>
+        <receiver android:name=".W_NotGun3" android:exported="true" android:label="Not · 3 gün">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_gun3" />
+        </receiver>
+        <receiver android:name=".W_NotSaat" android:exported="true" android:label="Not · Saat">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_saat" />
+        </receiver>
+        <receiver android:name=".W_NotDerece" android:exported="true" android:label="Not · Derece">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_derece" />
+        </receiver>
+        <receiver android:name=".W_NotYagis" android:exported="true" android:label="Not · Yağış">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_yagis" />
+        </receiver>
+        <receiver android:name=".W_NotYarin" android:exported="true" android:label="Not · Yarın">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_yarin" />
+        </receiver>
+        <receiver android:name=".W_NotRuzgar" android:exported="true" android:label="Not · Rüzgar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_not_ruzgar" />
+        </receiver>
         <receiver android:name=".W_GsKare" android:exported="true" android:label="Sarı-kırmızı kare">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_gs_kare" />

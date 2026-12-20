@@ -62,6 +62,14 @@ class W_GsUfuk : BaseWidget()
 class W_GsKapsul : BaseWidget()
 class W_GsSerit : BaseWidget()
 class W_GsKare : BaseWidget()
+class W_NotRuzgar : BaseWidget()
+class W_NotYarin : BaseWidget()
+class W_NotYagis : BaseWidget()
+class W_NotDerece : BaseWidget()
+class W_NotSaat : BaseWidget()
+class W_NotGun3 : BaseWidget()
+class W_NotSaat2 : BaseWidget()
+class W_NotBuyuk : BaseWidget()
 class W_KBentoH : BaseWidget()
 class W_KBentoT : BaseWidget()
 class W_KBentoB : BaseWidget()
@@ -330,6 +338,14 @@ object Registry {
         Entry(W_KBentoB::class.java, "Bento sade", R.layout.w_k_bentob, "w", R.drawable.prev_k_bentob),
         Entry(W_KBentoT::class.java, "Bento büyük", R.layout.w_k_bentot, "w", R.drawable.prev_k_bentot),
         Entry(W_KBentoH::class.java, "Bento yüzen gök", R.layout.w_k_bentoh, "w", R.drawable.prev_k_bentoh),
+        Entry(W_NotBuyuk::class.java, "Not · Büyük", R.layout.w_not_buyuk, "w", R.drawable.prev_not_buyuk),
+        Entry(W_NotSaat2::class.java, "Not · Saat tarih", R.layout.w_not_saat2, "s", R.drawable.prev_not_saat2),
+        Entry(W_NotGun3::class.java, "Not · 3 gün", R.layout.w_not_gun3, "s", R.drawable.prev_not_gun3),
+        Entry(W_NotSaat::class.java, "Not · Saat", R.layout.w_not_saat, "s", R.drawable.prev_not_saat),
+        Entry(W_NotDerece::class.java, "Not · Derece", R.layout.w_not_derece, "s", R.drawable.prev_not_derece),
+        Entry(W_NotYagis::class.java, "Not · Yağış", R.layout.w_not_yagis, "s", R.drawable.prev_not_yagis),
+        Entry(W_NotYarin::class.java, "Not · Yarın", R.layout.w_not_yarin, "s", R.drawable.prev_not_yarin),
+        Entry(W_NotRuzgar::class.java, "Not · Rüzgar", R.layout.w_not_ruzgar, "s", R.drawable.prev_not_ruzgar),
         Entry(W_GsKare::class.java, "Sarı-kırmızı kare", R.layout.w_gs_kare, "s", R.drawable.prev_gs_kare),
         Entry(W_CZarf::class.java, "Zarf", R.layout.w_card_zarf, "w", R.drawable.prev_czarf),
         Entry(W_CPola::class.java, "Polaroid", R.layout.w_card_pola, "w", R.drawable.prev_cpola),

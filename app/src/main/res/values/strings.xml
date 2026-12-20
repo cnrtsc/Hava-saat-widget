@@ -177,4 +177,12 @@
     <string name="desc_k_bentob">Dört kutu: saat, hava, logo ve bilgi</string>
     <string name="desc_k_bentot">4x3: saat, hava, günler, saatlik tahmin ve bilgi</string>
     <string name="desc_k_bentoh">Koyu kart, köşeden taşan gök kutusu; alt yazı ve çizgi seçilebilir</string>
+    <string name="desc_not_buyuk">Defter/kareli kağıt not, 4x2</string>
+    <string name="desc_not_saat2">Kağıt not 2x1 saat</string>
+    <string name="desc_not_gun3">Kağıt not 2x1 3 gün</string>
+    <string name="desc_not_saat">Kağıt not 1x1 saat</string>
+    <string name="desc_not_derece">Kağıt not 1x1 derece</string>
+    <string name="desc_not_yagis">Kağıt not 1x1 yağış</string>
+    <string name="desc_not_yarin">Kağıt not 1x1 yarın</string>
+    <string name="desc_not_ruzgar">Kağıt not 1x1 rüzgar nem</string>
 </resources>

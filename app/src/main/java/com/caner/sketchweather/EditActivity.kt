@@ -189,6 +189,11 @@ class EditActivity : Activity() {
         if (cn.startsWith("W_KGok")) { val uv = intArrayOf(6, 4, 5, 0, 2, 3); row(s, "Silüet"); chips(s, arrayOf("Kasaba", "Ankara", "İstanbul", "Tepeler", "Deniz", "Yok"), uv.indexOf(intOf("gokUfuk", 6))) { putI("gokUfuk", uv[it]) }
             if (cn == "W_KGok") { row(s, "Köşe bilgisi"); chips(s, arrayOf("Yağış", "Rüzgar · nem", "Doğuş · batış", "UV · hava kalitesi", "Logo"), intOf("gokCorner", 0)) { putI("gokCorner", it) }
                 row(s, "Sarı-kırmızı çizgi"); chips(s, arrayOf("Ufukta", "Saatin altında", "En altta", "Yok"), intOf("gokLine", 0)) { putI("gokLine", it) } } }
+        if (cn.startsWith("W_Not")) {
+            row(s, "Kağıt"); chips(s, arrayOf("Defter", "Kareli", "Fiş kartı", "Yırtık sayfa"), intOf("notePaper", Hava.notePaperDef(cn))) { putI("notePaper", it) }
+            row(s, "Tutturan"); chips(s, arrayOf("Bant", "Ataç", "Raptiye", "Köşe bantları", "Yok"), intOf("noteAtt", Hava.noteAttDef(cn))) { putI("noteAtt", it) }
+            row(s, "Duruş"); chips(s, arrayOf("Hafif eğik", "Düz"), intOf("noteTilt", 0)) { putI("noteTilt", it) }
+        }
         if (cn == "W_GsKapsul") {
             row(s, "Sol kutu"); chips(s, arrayOf("Düz", "Havaya göre gök"), intOf("kapSky", 0)) { putI("kapSky", it) }
             row(s, "Sol kutu bilgisi"); chips(s, arrayOf("His · yağış", "Rüzgar · nem", "UV · hava kal.", "Doğuş · batış", "Durum · his"), intOf("kapInfo", 0)) { putI("kapInfo", it) }
@@ -212,7 +217,7 @@ class EditActivity : Activity() {
         val curF = read { Style.font(this) }
         chips(t, fonts.map { Style.FONT_NAMES[it] }.toTypedArray(), fonts.indexOf(curF)) { putI("font", fonts[it]) }
         row(t, "İkon seti")
-        val sets = listOf("Fluent 3D", "Google", "Suluboya", "Noto", "Tebeşir renkli", "Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
+        val sets = listOf("Gerçek bulut", "Keçeli kalem", "Fluent 3D", "Google", "Suluboya", "Noto", "Tebeşir renkli", "Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
             .map { n -> Style.SHAPE_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }
         chips(t, sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }.toTypedArray(), sets.indexOf(intOf("iconShape", -1))) { putI("iconShape", sets[it]); putI("iconStyle", 0) }
         row(t, "İkon rengi"); chips(t, Combo.ICON_TONE_NAMES, intOf("iconTone", 0)) { putI("iconTone", it) }
@@ -738,7 +743,7 @@ class EditActivity : Activity() {
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos", "kapSky", "kapInfo", "kapDays", "kapLine", "iconTone", "gsStyle", "gokCorner") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos", "kapSky", "kapInfo", "kapDays", "kapLine", "iconTone", "gsStyle", "gokCorner", "notePaper", "noteAtt", "noteTilt") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {
