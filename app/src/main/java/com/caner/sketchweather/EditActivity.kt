@@ -531,8 +531,8 @@ class EditActivity : Activity() {
                 setTextColor(Ui.MUTED); textSize = 12f })
             "origami" -> {
                 row(s, "Kağıt", "\"Havaya göre\" seçilirse kağıt hava durumuyla renk değiştirir.")
-                val map = intArrayOf(0, 1, 2, 4, 5, 6, 7)
-                chips(s, arrayOf("Koyu kağıt", "Krem kağıt", "Havaya göre", "Defter kağıdı", "Yırtık karton", "Ataçlı kağıt", "Bantlı not"), map.indexOf(read { Origami.paper(this) }).coerceAtLeast(0)) { putI("paperColor", map[it]) }
+                val map = intArrayOf(0, 1, 2, 4, 5, 6, 7, 8)
+                chips(s, arrayOf("Koyu kağıt", "Krem kağıt", "Havaya göre", "Defter kağıdı", "Yırtık karton", "Ataçlı kağıt", "Bantlı not", "Kareli defter"), map.indexOf(read { Origami.paper(this) }).coerceAtLeast(0)) { putI("paperColor", map[it]) }
             }
         }
     }

@@ -149,9 +149,12 @@ object Paper {
     }
 
     private var realBm: android.graphics.Bitmap? = null
+    private var kareliBm: android.graphics.Bitmap? = null
     /** Gerçek kağıt fotoğrafı (bant + mandal dahil), altında yumuşak gölge. */
-    fun real(c: android.content.Context, cv: Canvas, r: RectF, a: Float = 1f) {
-        val bm = realBm ?: android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.pp_real, android.graphics.BitmapFactory.Options().apply { inScaled = false }).also { realBm = it }
+    fun real(c: android.content.Context, cv: Canvas, r: RectF, a: Float = 1f, kareli: Boolean = false) {
+        val opt = android.graphics.BitmapFactory.Options().apply { inScaled = false }
+        val bm = if (kareli) kareliBm ?: android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.pp_kareli, opt).also { kareliBm = it }
+                 else realBm ?: android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.pp_real, opt).also { realBm = it }
         val s = min(r.width(), r.height())
         val sh = bm.extractAlpha()
         val sp = Paint(Paint.FILTER_BITMAP_FLAG).apply { color = Color.BLACK; alpha = (120 * a).toInt(); maskFilter = android.graphics.BlurMaskFilter(s * .03f, android.graphics.BlurMaskFilter.Blur.NORMAL) }

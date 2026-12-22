@@ -18,7 +18,7 @@ import kotlin.math.min
 /** Origami hava widget'ları: katlanmış kağıt zemin ve origami ikonlar. */
 object Origami {
     const val CARD = 0; const val STRIP = 1; const val SQUARE = 2; const val DIAG = 3
-    val PAPER_NAMES = arrayOf("Koyu kağıt", "Krem kağıt", "Havaya göre", "Şeffaf", "Defter kağıdı", "Yırtık karton", "Ataçlı kağıt", "Bantlı not")
+    val PAPER_NAMES = arrayOf("Koyu kağıt", "Krem kağıt", "Havaya göre", "Şeffaf", "Defter kağıdı", "Yırtık karton", "Ataçlı kağıt", "Bantlı not", "Kareli defter")
     const val ICON_SET = 15
     private val tr = Locale("tr", "TR")
 
@@ -40,7 +40,7 @@ object Origami {
         val light = paper(c) == 1 || paper(c) >= 4
         Ink.setBg(when (paper(c)) {
             0 -> Color.rgb(43, 49, 60); 1 -> Color.rgb(239, 230, 214); 4 -> Color.rgb(251, 250, 244); 5 -> Color.rgb(196, 158, 108)
-            6 -> Color.rgb(250, 249, 245); 7 -> Color.rgb(253, 240, 178); 2 -> WeatherRepo.conditionColor(w).first; else -> null
+            6, 8 -> Color.rgb(250, 249, 245); 7 -> Color.rgb(253, 240, 178); 2 -> WeatherRepo.conditionColor(w).first; else -> null
         })
         // açık kağıtta açık renkli yazı seçiliyse okunmaz: koyu yazıya geç
         val tc = Style.textColor(c)?.let { if (light && lum(it) > .6) null else it }
@@ -55,6 +55,7 @@ object Origami {
             }
             3 -> Tone(null, tc ?: Color.WHITE, subOf(Color.rgb(226, 230, 238)), true)
             5, 6, 7 -> { val (i1, i2) = Paper.ink(paper(c)); Tone(null, tc ?: i1, subOf(i2), false, false, paper(c)) }
+            8 -> Tone(null, tc ?: Color.rgb(30, 34, 52), subOf(Color.rgb(84, 92, 116)), false, false, Paper.CLIP)
             else -> Tone(a(Color.rgb(43, 49, 60)), tc ?: Color.WHITE, subOf(Color.rgb(201, 208, 219)), false)
         }
     }
@@ -136,9 +137,11 @@ object Origami {
     /** Gerçek kağıt fotoğrafı üzerinde referans düzen: ikon | derece·durum·Y/D·hissedilen | konum·saat·tarih, altta 3 gün. */
     private fun noteCard(c: Context, cv: Canvas, w: Weather?, pr: RectF, t: Tone, tf: android.graphics.Typeface, cf: android.graphics.Typeface, now: Date, city: String, temp: String, desc: String, ic: Int) {
         val PW = pr.width(); val PH = pr.height()
-        fun X(rx: Float) = pr.left + PW * (.01f + (rx - 125f) / 1405f * .98f)
-        fun Y(ry: Float) = pr.top + PH * (.178f + (ry - 225f) / 575f * .787f)
-        fun F(px: Float) = PH * .787f * px / 575f
+        val kareli = paper(c) == 8
+        val bl = .01f; val bw = if (kareli) .985f else .98f; val bt = if (kareli) .102f else .178f; val bh = if (kareli) .885f else .787f
+        fun X(rx: Float) = pr.left + PW * (bl + (rx - 125f) / 1405f * bw)
+        fun Y(ry: Float) = pr.top + PH * (bt + (ry - 225f) / 575f * bh)
+        fun F(px: Float) = PH * bh * px / 575f
         val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.ink; alpha = 150; strokeWidth = F(2.4f); strokeCap = Paint.Cap.ROUND }
         cv.drawLine(X(578f), Y(330f), X(580f), Y(600f), ln); cv.drawLine(X(935f), Y(330f), X(940f), Y(600f), ln)
         cv.drawLine(X(245f), Y(636f), X(1480f), Y(632f), ln)
@@ -181,7 +184,7 @@ object Origami {
                 SQUARE, DIAG -> { val s = min(Wf, Hf); RectF((Wf - s) / 2 + 6f, (Hf - s) / 2 + 6f, (Wf + s) / 2 - 6f, (Hf + s) / 2 - 6f) }
                 else -> RectF(6f, 6f, Wf - 6f, Hf - 6f)
             }
-            if (t.paperKind == Paper.CLIP && kind == CARD) Paper.real(c, cv, RectF(4f, 2f, Wf - 8f, Hf - 10f), Style.opacity(c) / 100f)
+            if (t.paperKind == Paper.CLIP && kind == CARD) Paper.real(c, cv, RectF(4f, 2f, Wf - 8f, Hf - 10f), Style.opacity(c) / 100f, paper(c) == 8)
             else Paper.draw(t.paperKind, cv, r, 23 + kind, Style.opacity(c) / 100f)
         }
         val font = Style.font(c)
