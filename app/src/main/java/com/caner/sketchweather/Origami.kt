@@ -145,13 +145,13 @@ object Origami {
         val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.ink; alpha = 150; strokeWidth = F(2.4f); strokeCap = Paint.Cap.ROUND }
         cv.drawLine(X(935f), Y(330f), X(940f), Y(600f), ln)
         cv.drawLine(X(245f), Y(636f), X(1480f), Y(632f), ln)
-        cv.drawLine(X(630f), Y(680f), X(630f), Y(738f), ln); cv.drawLine(X(1057f), Y(680f), X(1057f), Y(738f), ln)
+        cv.drawLine(X(655f), Y(680f), X(655f), Y(738f), ln); cv.drawLine(X(1072f), Y(680f), X(1072f), Y(738f), ln)
         fun fit(p: Paint, s: String, maxW: Float): Paint { val m = p.measureText(s); if (m > maxW) p.textSize *= maxW / m; return p }
         // sol blok: büyük ikon + yanında derece, altında durum ve diğer bilgiler
-        val L0 = X(278f); val L1 = X(905f)
-        Combo.icon(c, cv, ic, X(398f), Y(395f), F(250f))
+        val L0 = X(305f); val L1 = X(905f)
+        Combo.icon(c, cv, ic, X(428f), Y(395f), F(250f))
         val tInk = Ink.get(c, Ink.TEMP) ?: t.ink
-        cv.drawText(temp, X(530f), Y(450f), fit(txt(cf, F(150f) * Ink.tempScale(c), tInk, t), temp, L1 - X(530f)))
+        cv.drawText(temp, X(562f), Y(450f), fit(txt(cf, F(150f) * Ink.tempScale(c), tInk, t), temp, L1 - X(562f)))
         cv.drawText(desc, L0, Y(540f), fit(txt(tf, F(52f), t.ink, t), desc, L1 - L0))
         val info = listOfNotNull(w?.days?.firstOrNull()?.let { "Y ${it.max}°  D ${it.min}°" }, w?.feels?.let { "Hissedilen $it°" }).joinToString("   ")
         if (info.isNotEmpty()) cv.drawText(info, L0, Y(600f), fit(txt(tf, F(44f), t.sub, t), info, L1 - L0))
@@ -165,11 +165,11 @@ object Origami {
         cv.drawText(SimpleDateFormat("EEEE, d MMMM", tr).format(now), X(1445f), Y(590f), txt(tf, F(52f), t.ink, t, Paint.Align.RIGHT))
         for (i in 0 until 3) {
             val d = w?.days?.getOrNull(i + 1) ?: continue
-            val bx = floatArrayOf(278f, 675f, 1095f)[i]
+            val bx = floatArrayOf(305f, 680f, 1095f)[i]
             val name = LocalDate.parse(d.date).dayOfWeek.getDisplayName(TextStyle.SHORT, tr)
             val tt = "${d.max}° ${d.min}°"
             val np = txt(tf, F(52f), t.ink, t).apply { isFakeBoldText = true }; val tp = txt(tf, F(50f), t.ink, t)
-            val isz = F(100f); val gap = F(14f); val cellW = X(if (i == 0) 615f else bx + 365f) - X(bx)
+            val isz = F(100f); val gap = F(14f); val cellW = X(if (i == 0) 632f else bx + 360f) - X(bx)
             val need = np.measureText(name) + gap + isz + gap + tp.measureText(tt)
             if (need > cellW) { val k = cellW / need; np.textSize *= k; tp.textSize *= k }
             val k2 = min(1f, cellW / need)
@@ -178,7 +178,6 @@ object Origami {
             Combo.iconRaw(c, cv, icon(c, d.code, true), x + isz * k2 / 2, Y(708f), isz * k2); x += isz * k2 + gap * k2
             cv.drawText(tt, x, Y(725f), tp)
         }
-    }
     }
 
     fun render(c: Context, w: Weather?, wdp: Int, hdp: Int, kind: Int): Bitmap {
