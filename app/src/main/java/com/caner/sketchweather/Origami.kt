@@ -142,26 +142,46 @@ object Origami {
         fun X(rx: Float) = pr.left + PW * (bl + (rx - 125f) / 1405f * bw)
         fun Y(ry: Float) = pr.top + PH * (bt + (ry - 225f) / 575f * bh)
         fun F(px: Float) = PH * bh * px / 575f
-        val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.ink; alpha = 150; strokeWidth = F(2.4f); strokeCap = Paint.Cap.ROUND }
-        cv.drawLine(X(935f), Y(330f), X(940f), Y(600f), ln)
-        cv.drawLine(X(245f), Y(636f), X(1480f), Y(632f), ln)
-        cv.drawLine(X(655f), Y(680f), X(655f), Y(738f), ln); cv.drawLine(X(1072f), Y(680f), X(1072f), Y(738f), ln)
+        // kurşun kalemle çizilmiş gibi: hafif titrek, iki geçişli, grafit tonunda çizgi
+        val gr = Color.rgb((Color.red(t.ink) + 70) / 2, (Color.green(t.ink) + 70) / 2, (Color.blue(t.ink) + 78) / 2)
+        fun pencil(x0: Float, y0: Float, x1: Float, y1: Float) {
+            val rnd = java.util.Random((x0 * 31 + y0 * 7 + x1).toLong())
+            val len = kotlin.math.hypot(x1 - x0, y1 - y0); val n = (len / F(16f)).toInt().coerceAtLeast(2)
+            val nx = -(y1 - y0) / len; val ny = (x1 - x0) / len
+            for (pass in 0..1) {
+                val p = Path(); var off = 0f
+                for (i in 0..n) {
+                    val k = i / n.toFloat(); off = off * .6f + (rnd.nextFloat() - .5f) * F(2.2f)
+                    val o = off + if (pass == 1) F(1.4f) else 0f
+                    val px = x0 + (x1 - x0) * k + nx * o; val py = y0 + (y1 - y0) * k + ny * o
+                    if (i == 0) p.moveTo(px, py) else p.lineTo(px, py)
+                }
+                cv.drawPath(p, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = gr; alpha = if (pass == 0) 175 else 70
+                    strokeWidth = F(if (pass == 0) 2.6f else 1.6f); strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND })
+            }
+        }
+        pencil(X(828f), Y(385f), X(831f), Y(602f))
+        pencil(X(245f), Y(636f), X(1480f), Y(631f))
+        pencil(X(655f), Y(680f), X(656f), Y(738f)); pencil(X(1072f), Y(680f), X(1071f), Y(738f))
         fun fit(p: Paint, s: String, maxW: Float): Paint { val m = p.measureText(s); if (m > maxW) p.textSize *= maxW / m; return p }
-        // sol blok: büyük ikon + yanında derece, altında durum ve diğer bilgiler
-        val L0 = X(305f); val L1 = X(905f)
-        Combo.icon(c, cv, ic, X(428f), Y(395f), F(250f))
+        // sol blok (orta çizgiye kadar): büyük ikon + yanında derece ortalı, altında durum ve diğer bilgiler ortalı
+        val L0 = X(270f); val L1 = X(795f); val LC = (L0 + L1) / 2
         val tInk = Ink.get(c, Ink.TEMP) ?: t.ink
-        cv.drawText(temp, X(562f), Y(450f), fit(txt(cf, F(150f) * Ink.tempScale(c), tInk, t), temp, L1 - X(562f)))
-        cv.drawText(desc, L0, Y(540f), fit(txt(tf, F(52f), t.ink, t), desc, L1 - L0))
+        val isz = F(250f); val gap = F(18f)
+        val tpaint = fit(txt(cf, F(150f) * Ink.tempScale(c), tInk, t), temp, L1 - L0 - isz - gap)
+        val gx = LC - (isz + gap + tpaint.measureText(temp)) / 2
+        Combo.icon(c, cv, ic, gx + isz / 2, Y(395f), isz)
+        cv.drawText(temp, gx + isz + gap, Y(450f), tpaint)
+        cv.drawText(desc, LC, Y(540f), fit(txt(tf, F(52f), t.ink, t, Paint.Align.CENTER), desc, L1 - L0))
         val info = listOfNotNull(w?.days?.firstOrNull()?.let { "Y ${it.max}°  D ${it.min}°" }, w?.feels?.let { "Hissedilen $it°" }).joinToString("   ")
-        if (info.isNotEmpty()) cv.drawText(info, L0, Y(600f), fit(txt(tf, F(44f), t.sub, t), info, L1 - L0))
+        if (info.isNotEmpty()) cv.drawText(info, LC, Y(600f), fit(txt(tf, F(44f), t.sub, t, Paint.Align.CENTER), info, L1 - L0))
         val right = X(1455f)
         val cp = txt(tf, F(54f), Ink.get(c, Ink.LOC) ?: t.ink, t, Paint.Align.RIGHT)
-        val cw = cp.measureText(city).coerceAtMost(right - X(960f))
+        val cw = cp.measureText(city).coerceAtMost(right - X(915f))
         if (cp.measureText(city) > cw) cp.textSize *= cw / cp.measureText(city)
         pin(c, cv, right - cw - F(48f), Y(355f), F(44f))
         cv.drawText(city, right, Y(355f), cp)
-        Ink.time(c, cv, SimpleDateFormat("HH:mm", tr).format(now), X(1452f), Y(515f), Lock.clockPaint(c, F(190f), t.ink, Combo.Look(0, t.ink, t.sub, t.ink, t.shadow, 0)).apply { textAlign = Paint.Align.RIGHT })
+        Ink.time(c, cv, SimpleDateFormat("HH:mm", tr).format(now), X(1452f), Y(515f), Lock.clockPaint(c, F(190f), t.ink, Combo.Look(0, t.ink, t.sub, t.ink, t.shadow, 0)).apply { textAlign = Paint.Align.RIGHT; val tw = measureText(SimpleDateFormat("HH:mm", tr).format(now)); val mx = X(1452f) - X(865f); if (tw > mx) textSize *= mx / tw })
         cv.drawText(SimpleDateFormat("EEEE, d MMMM", tr).format(now), X(1445f), Y(590f), txt(tf, F(52f), t.ink, t, Paint.Align.RIGHT))
         for (i in 0 until 3) {
             val d = w?.days?.getOrNull(i + 1) ?: continue
