@@ -195,7 +195,7 @@ object Origami {
             val k2 = min(1f, cellW / need)
             var x = X(bx)
             cv.drawText(name, x, Y(725f), np); x += np.measureText(name) + gap * k2
-            Combo.iconRaw(c, cv, icon(c, d.code, true), x + isz * k2 / 2, Y(708f), isz * k2); x += isz * k2 + gap * k2
+            Combo.iconRaw(c, cv, Cfg.int(c, "iconShape2", -1).let { s2 -> if (s2 >= 0) Style.iconOf(s2, 0, d.code, true) else icon(c, d.code, true) }, x + isz * k2 / 2, Y(708f), isz * k2); x += isz * k2 + gap * k2
             cv.drawText(tt, x, Y(725f), tp)
         }
     }

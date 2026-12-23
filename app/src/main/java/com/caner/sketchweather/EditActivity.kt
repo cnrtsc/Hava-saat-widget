@@ -220,6 +220,10 @@ class EditActivity : Activity() {
         val sets = listOf("Karakalem", "Gerçek bulut", "Keçeli kalem", "Fluent 3D", "Google", "Suluboya", "Noto", "Tebeşir renkli", "Meteo", "Pastel çıkartma", "Parlak", "Belirgin", "Fotogerçekçi", "Rozet", "Duotone", "Neon", "İnce çizgi", "Tebeşir canlı", "Nesneler")
             .map { n -> Style.SHAPE_NAMES.indexOfFirst { it.startsWith(n) } }.filter { it >= 0 }
         chips(t, sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }.toTypedArray(), sets.indexOf(intOf("iconShape", -1))) { putI("iconShape", sets[it]); putI("iconStyle", 0) }
+        if (cn == "W_Origamikart") {
+            row(t, "Alt satır (3 gün) ikon seti")
+            chips(t, (listOf("Üsttekiyle aynı") + sets.map { Style.SHAPE_NAMES[it].substringBefore(" (") }).toTypedArray(), sets.indexOf(intOf("iconShape2", -1)) + 1) { putI("iconShape2", if (it == 0) -1 else sets[it - 1]) }
+        }
         row(t, "İkon rengi"); chips(t, Combo.ICON_TONE_NAMES, intOf("iconTone", 0)) { putI("iconTone", it) }
         row(t, "Sarı-kırmızı çizgi biçimi"); chips(t, arrayOf("Degrade", "Yan yana", "Alt alta", "Kesikli"), intOf("gsStyle", 0)) { putI("gsStyle", it) }
         val z = section("Boyutlar", null)
@@ -743,7 +747,7 @@ class EditActivity : Activity() {
 
     /* ---------- 7. İşlemler ---------- */
     private val LOOK_KEYS = listOf("ubgShape", "ubg", "ubgColor", "ubgOp", "ubgRad", "ubgFrame", "ubgFrameCol", "font", "textFont", "textColor", "clockFx",
-        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos", "kapSky", "kapInfo", "kapDays", "kapLine", "iconTone", "gsStyle", "gokCorner", "notePaper", "noteAtt", "noteTilt") + Ink.ALL_KEYS
+        "iconShape", "iconStyle", "palette", "sClock", "sText", "sIcon", "sTemp", "locDetail", "tapWeather", "ubgTex", "ubgTone", "ubgGrad", "chalkTheme", "refTheme", "hvTheme", "tileOp", "tileCol", "gokUfuk", "bentoInfo", "bentoSky", "bentoAcc", "gokLine", "bentoNote", "gsLinePos", "kapSky", "kapInfo", "kapDays", "kapLine", "iconTone", "gsStyle", "gokCorner", "notePaper", "noteAtt", "noteTilt", "iconShape2") + Ink.ALL_KEYS
 
     private fun actions() {
         root.addView(Ui.card(this).apply {
